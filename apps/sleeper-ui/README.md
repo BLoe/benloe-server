@@ -343,10 +343,12 @@ player page holds a request open for ~20s while the brief generates, so
 
 ## Deployment
 
-PM2 (`sleeper-ui`, port 3010) with Caddy serving `dist/` and proxying `/api`.
+PM2 (`sleeper-ui`, port 3010) with Caddy proxying `/api` and serving the
+published copy of `dist/` in `/var/www/benloe/sleeper`. A build that is not
+published changes nothing users see.
 
 ```bash
-npm run build && pm2 restart sleeper-ui
+npm run build && cabinet-privops publish-static sleeper && pm2 restart sleeper-ui
 ```
 
 Config: `ecosystem.config.cjs`, `infra/caddy/sleeper.benloe.com`. The Caddy log

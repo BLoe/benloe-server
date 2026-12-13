@@ -90,7 +90,10 @@ or before any trade.
 
 ## Before next year's draft
 
-1. `npm run snapshot` a few hours before, never during.
+1. `npm run snapshot` a few hours before, never during. Then
+   `cabinet-privops publish-static tipoff` — Caddy serves the published copy
+   of `public/`, so a snapshot or `league.mjs` run that is not published
+   leaves last year's board on the site, with no error.
 2. Update `scripts/league.mjs`: sheet tabs for 2027, team renames, and the
    Yahoo pick grid (have Ben upload the grid screenshots).
 3. Decide the punt again with `node scripts/strategy.mjs`, which needs the new

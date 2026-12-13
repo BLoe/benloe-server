@@ -98,11 +98,10 @@ function isAllowedOrigin(origin: string): boolean {
     return false;
   }
   const host = url.hostname;
-  return (
-    host === 'benloe.com' ||
-    host.endsWith('.benloe.com') ||
-    host === 'localhost' ||
-    host.endsWith('.localhost') ||
-    host === '127.0.0.1'
-  );
+  if (host === 'benloe.com' || host.endsWith('.benloe.com')) {
+    // The deployed sites are https on the default port; plain http or another
+    // port on a benloe.com name is only ever a development setup.
+    return process.env.NODE_ENV !== 'production' || (url.protocol === 'https:' && url.port === '');
+  }
+  return host === 'localhost' || host.endsWith('.localhost') || host === '127.0.0.1';
 }

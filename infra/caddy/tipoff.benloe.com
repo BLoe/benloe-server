@@ -29,7 +29,8 @@ tipoff.benloe.com {
         X-Frame-Options DENY
         Referrer-Policy strict-origin-when-cross-origin
         X-Robots-Tag "noindex, nofollow"
-        # A re-run snapshot must reach the next reload.
+        # A re-run snapshot must reach the next reload (once it is published:
+        # `cabinet-privops publish-static tipoff`).
         Cache-Control "no-cache"
     }
 
