@@ -17,7 +17,7 @@ tipoff.benloe.com {
                 redir https://auth.benloe.com/?redirect=https://tipoff.benloe.com{uri} 302
             }
         }
-        root * /srv/benloe/apps/tipoff/public
+        root * /var/www/benloe/tipoff
         file_server
     }
 

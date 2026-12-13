@@ -4,9 +4,9 @@ sleeper.benloe.com {
         reverse_proxy 127.0.0.1:3010
     }
 
-    # React SPA, served straight off disk by Caddy.
+    # React SPA: the root-owned copy made by `cabinet-privops publish-static sleeper`.
     handle {
-        root * /srv/benloe/apps/sleeper-ui/dist
+        root * /var/www/benloe/sleeper
         try_files {path} /index.html
         file_server
     }

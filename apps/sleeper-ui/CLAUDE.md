@@ -280,13 +280,17 @@ Regenerate with `npm run capture`.
 ## 8. Deploying
 
 ```
-npm run build                  # browser bundle -> dist/, served by Caddy
+npm run build                  # browser bundle -> dist/
+cabinet-privops publish-static sleeper   # dist/ -> /var/www/benloe/sleeper, what Caddy serves
 pm2 restart sleeper-ui         # the Node API on 3010
 ```
 
-Caddy serves `dist/` directly and proxies `/api/*`. **Rebuild before restarting** —
-PM2 only runs the server; the bundle is a separate artifact and a restart alone
-serves the old one.
+Caddy serves the published copy in root-owned `/var/www/benloe/sleeper` and
+proxies `/api/*`; it never reads `dist/` (see "Deployment Workflow" in
+`docs/CLAUDE.md` for why). **Build and publish before restarting** — PM2 only
+runs the server; the bundle is a separate artifact, and a build that was not
+published changes nothing users see. `cabinet-privops rollback-static sleeper`
+returns to the previous published bundle.
 
 Env is read by `ecosystem.config.cjs`, which parses
 `/run/benloe-secrets/sleeper-ui.env` by hand because PM2 has no access to this
