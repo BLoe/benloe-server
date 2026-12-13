@@ -22,7 +22,7 @@ app.use(helmet());
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || origin.includes('.benloe.com') || origin.includes('localhost')) {
+      if (!origin || isAllowedOrigin(origin)) {
         callback(null, true);
       } else {
         callback(new Error('Not allowed by CORS'));
@@ -60,4 +60,28 @@ for (const signal of ['SIGTERM', 'SIGINT'] as const) {
       process.exit(0);
     });
   });
+}
+
+// Whether a browser Origin may make credentialed requests: benloe.com, a true
+// subdomain of it, or a local dev server. Decided on the parsed hostname; the
+// old substring test (origin.includes('.benloe.com')) also accepted
+// look-alikes such as https://x.benloe.com.attacker.net.
+function isAllowedOrigin(origin: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(origin);
+  } catch {
+    return false;
+  }
+  if (url.origin !== origin || (url.protocol !== 'https:' && url.protocol !== 'http:')) {
+    return false;
+  }
+  const host = url.hostname;
+  return (
+    host === 'benloe.com' ||
+    host.endsWith('.benloe.com') ||
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    host === '127.0.0.1'
+  );
 }

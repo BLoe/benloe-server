@@ -101,7 +101,13 @@ export function safeRedirect(value: unknown, fallback: string): string {
     if (url.origin !== SELF_BASE) {
       return fallback;
     }
-    return `${url.pathname}${url.search}${url.hash}`;
+    // Normalisation can itself produce a protocol-relative path:
+    // "/.//evil.com" has our origin but the pathname "//evil.com".
+    const path = `${url.pathname}${url.search}${url.hash}`;
+    if (!path.startsWith('/') || path.startsWith('//') || path.startsWith('/\\')) {
+      return fallback;
+    }
+    return path;
   }
 
   let url: URL;

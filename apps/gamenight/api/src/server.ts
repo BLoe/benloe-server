@@ -49,13 +49,7 @@ app.use('/api/', limiter);
 app.use(
   cors({
     origin: function (origin, callback) {
-      // Allow requests from benloe.com subdomains and localhost
-      if (
-        !origin ||
-        origin.includes('.benloe.com') ||
-        origin.includes('localhost') ||
-        origin.includes('127.0.0.1')
-      ) {
+      if (!origin || isAllowedOrigin(origin)) {
         callback(null, true);
       } else {
         callback(new Error('Not allowed by CORS'));
@@ -106,3 +100,27 @@ app.listen(Number(PORT), '127.0.0.1', (error?: Error) => {
 });
 
 export default app;
+
+// Whether a browser Origin may make credentialed requests: benloe.com, a true
+// subdomain of it, or a local dev server. Decided on the parsed hostname; the
+// old substring test (origin.includes('.benloe.com')) also accepted
+// look-alikes such as https://x.benloe.com.attacker.net.
+function isAllowedOrigin(origin: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(origin);
+  } catch {
+    return false;
+  }
+  if (url.origin !== origin || (url.protocol !== 'https:' && url.protocol !== 'http:')) {
+    return false;
+  }
+  const host = url.hostname;
+  return (
+    host === 'benloe.com' ||
+    host.endsWith('.benloe.com') ||
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    host === '127.0.0.1'
+  );
+}
