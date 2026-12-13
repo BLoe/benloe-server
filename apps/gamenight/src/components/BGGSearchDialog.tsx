@@ -16,12 +16,12 @@ export default function BGGSearchDialog({ isOpen, onClose }: BGGSearchDialogProp
   const { bggSearchResults, bggLoading, bggError, searchBGG, importFromBGG, clearBGGResults } =
     useGameStore();
 
-  // Clear results when dialog closes
+  // Clear the store's results when the dialog closes. The dialog's own state
+  // is reset in handleClose, the only path that closes it: setting state from
+  // an effect costs an extra render, and eslint-plugin-react-hooks 7 flags it.
   useEffect(() => {
     if (!isOpen) {
       clearBGGResults();
-      setSearchTerm('');
-      setImportingIds(new Set());
     }
   }, [isOpen, clearBGGResults]);
 
@@ -52,6 +52,8 @@ export default function BGGSearchDialog({ isOpen, onClose }: BGGSearchDialogProp
 
   const handleClose = () => {
     if (!bggLoading && importingIds.size === 0) {
+      setSearchTerm('');
+      setImportingIds(new Set());
       onClose();
     }
   };
@@ -68,7 +70,7 @@ export default function BGGSearchDialog({ isOpen, onClose }: BGGSearchDialogProp
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
-          <div className="fixed inset-0 bg-black bg-opacity-25" />
+          <div className="fixed inset-0 bg-black/25" />
         </Transition.Child>
 
         <div className="fixed inset-0 overflow-y-auto">
@@ -89,7 +91,7 @@ export default function BGGSearchDialog({ isOpen, onClose }: BGGSearchDialogProp
                   </Dialog.Title>
                   <button
                     type="button"
-                    className="rounded-md text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="rounded-md text-gray-400 hover:text-gray-600 focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
                     onClick={handleClose}
                     disabled={bggLoading || importingIds.size > 0}
                   >
@@ -106,13 +108,13 @@ export default function BGGSearchDialog({ isOpen, onClose }: BGGSearchDialogProp
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
                       placeholder="Search for games on BoardGameGeek..."
-                      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md shadow-xs focus:border-indigo-500 focus:ring-indigo-500"
                       disabled={bggLoading}
                     />
                     <button
                       type="submit"
                       disabled={bggLoading || !searchTerm.trim()}
-                      className="absolute right-2 top-1.5 px-3 py-1 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="absolute right-2 top-1.5 px-3 py-1 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-md shadow-xs hover:bg-indigo-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {bggLoading ? 'Searching...' : 'Search'}
                     </button>
@@ -165,7 +167,7 @@ export default function BGGSearchDialog({ isOpen, onClose }: BGGSearchDialogProp
                             onClick={() => handleImport(game.objectid, game.name)}
                             disabled={importingIds.has(game.objectid)}
                             className={clsx(
-                              'ml-3 inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500',
+                              'ml-3 inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500',
                               importingIds.has(game.objectid)
                                 ? 'text-gray-400 bg-gray-100 cursor-not-allowed'
                                 : 'text-indigo-700 bg-indigo-100 hover:bg-indigo-200'

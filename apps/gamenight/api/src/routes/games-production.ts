@@ -72,7 +72,7 @@ router.post('/', authenticate, (req, res) => {
       imageUrl,
       description,
       bestWith,
-    } = req.body;
+    } = req.body ?? {};
 
     if (!name || !minPlayers || !maxPlayers) {
       return res.status(400).json({ error: 'Name, minPlayers, and maxPlayers are required' });
@@ -126,7 +126,7 @@ router.put('/:id', authenticate, (req, res) => {
       imageUrl,
       description,
       bestWith,
-    } = req.body;
+    } = req.body ?? {};
 
     const updateData: Record<string, string | number | null | undefined> = {};
     if (name !== undefined) updateData.name = name;

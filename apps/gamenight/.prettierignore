@@ -4,3 +4,4 @@ build/
 coverage/
 .env
 *.log
+api/src/generated/
