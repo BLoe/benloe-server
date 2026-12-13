@@ -1,6 +1,57 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+/* Tailwind 4 keeps its theme in CSS; this replaces tailwind.config.js and
+   carries the same names. It only maps Tailwind's names onto the custom
+   properties defined in :root below, where every colour and typeface lives.
+   `inline` makes a utility emit the var(...) itself rather than a second
+   variable of the same name. */
+@theme inline {
+  --font-display: var(--font-display), Georgia, serif;
+  --font-body: var(--font-body), system-ui, sans-serif;
+  --font-figure: var(--font-figure), ui-monospace, monospace;
+
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-rule: var(--rule);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-dim: var(--dim);
+  --color-urgent: var(--urgent);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+}
+
+/* Tailwind 4 applies hover: only where the device reports a real pointer.
+   This keeps the Tailwind 3 meaning the pages were built and checked against:
+   hover styles apply wherever :hover matches. */
+@custom-variant hover (&:hover);
+
+/* Four defaults Tailwind 4's reset changed, put back so nothing on the page
+   moves: an unqualified `border` was a pale gray hairline rather than the text
+   colour, placeholders were gray-400, buttons had a pointer, and table cells
+   kept the browser's own 1px padding (Tailwind 4 zeroes padding on every
+   element), which every table here was laid out with. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-400);
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }  td,
+  th {
+    padding: 1px;
+  }
+}
 
 /* ==================================================================
  * Waker — the almanac
@@ -98,76 +149,84 @@
   --t-title: 30px;
 }
 
-html { -webkit-text-size-adjust: 100%; }
+/* Everything below is in the `utilities` layer on purpose. Tailwind 4 emits its
+   output in cascade layers, and CSS outside any layer beats layered CSS
+   whatever the specificity - so left bare, `.link { color }` here would
+   override a `hover:` colour utility it used to lose to. In the same layer as
+   the utilities, and after them, these rules cascade exactly as they did
+   under Tailwind 3: specificity first, then this file last. */
+@layer utilities {
+  html { -webkit-text-size-adjust: 100%; }
 
-body {
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-body), system-ui, sans-serif;
-  font-size: var(--t-body);
-  -webkit-font-smoothing: antialiased;
-  /* Chart paper has tooth. One-pixel dots at low opacity read as stock rather
-     than as a texture effect; at any higher opacity it becomes decoration. */
-  background-image: radial-gradient(circle at 1px 1px, rgba(20, 32, 31, 0.045) 1px, transparent 0);
-  background-size: 22px 22px;
-}
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body), system-ui, sans-serif;
+    font-size: var(--t-body);
+    -webkit-font-smoothing: antialiased;
+    /* Chart paper has tooth. One-pixel dots at low opacity read as stock rather
+       than as a texture effect; at any higher opacity it becomes decoration. */
+    background-image: radial-gradient(circle at 1px 1px, rgba(20, 32, 31, 0.045) 1px, transparent 0);
+    background-size: 22px 22px;
+  }
 
-/* Every number in the app: monospaced, tabular, so columns align. */
-.fig {
-  font-family: var(--font-figure), ui-monospace, monospace;
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum' 1;
-}
+  /* Every number in the app: monospaced, tabular, so columns align. */
+  .fig {
+    font-family: var(--font-figure), ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+  }
 
-.slab {
-  font-family: var(--font-display), Georgia, serif;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
+  .slab {
+    font-family: var(--font-display), Georgia, serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
 
-/* Small caps label, the almanac's column heading. */
-.label {
-  font-family: var(--font-figure), monospace;
-  font-size: var(--t-label);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--faint);
-  font-weight: 500;
-}
+  /* Small caps label, the almanac's column heading. */
+  .label {
+    font-family: var(--font-figure), monospace;
+    font-size: var(--t-label);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faint);
+    font-weight: 500;
+  }
 
-/* A sheet is a ruled region, not a card: square, hairline, no shadow. */
-.sheet {
-  background: var(--vellum);
-  border: 1px solid var(--rule);
-}
+  /* A sheet is a ruled region, not a card: square, hairline, no shadow. */
+  .sheet {
+    background: var(--vellum);
+    border: 1px solid var(--rule);
+  }
 
-/* Rows alternate like a printed tide table, which is what makes a long column
-   of figures trackable across the page. */
-.banded > *:nth-child(even) { background: var(--band); }
+  /* Rows alternate like a printed tide table, which is what makes a long column
+     of figures trackable across the page. */
+  .banded > *:nth-child(even) { background: var(--band); }
 
-/* Links are underlined in the ink colour — an almanac has no blue hyperlinks,
-   and an underline is the only affordance that survives on paper. */
-.link {
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: var(--rule-strong);
-  text-underline-offset: 2px;
-  text-decoration-thickness: 1px;
-}
-.link:hover { text-decoration-color: var(--alarm); color: var(--alarm); }
+  /* Links are underlined in the ink colour — an almanac has no blue hyperlinks,
+     and an underline is the only affordance that survives on paper. */
+  .link {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--rule-strong);
+    text-underline-offset: 2px;
+    text-decoration-thickness: 1px;
+  }
+  .link:hover { text-decoration-color: var(--alarm); color: var(--alarm); }
 
-/* Keyboard focus has to be visible on paper too. */
-:where(a, button, select, input, [tabindex]):focus-visible {
-  outline: 2px solid var(--alarm);
-  outline-offset: 2px;
-}
+  /* Keyboard focus has to be visible on paper too. */
+  :where(a, button, select, input, [tabindex]):focus-visible {
+    outline: 2px solid var(--alarm);
+    outline-offset: 2px;
+  }
 
-::selection { background: var(--alarm-wash); }
+  ::selection { background: var(--alarm-wash); }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }

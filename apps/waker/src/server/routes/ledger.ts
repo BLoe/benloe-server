@@ -401,7 +401,7 @@ ledgerRouter.get('/api/league/:leagueId/ledger', (req, res, next) => {
   handle(req, res, session).catch(next);
 });
 
-async function handle(req: express.Request, res: express.Response, session: Session) {
+async function handle(req: express.Request<{ leagueId: string }>, res: express.Response, session: Session) {
   const { leagueId } = req.params;
 
   const [league, rosters, users, players] = await Promise.all([
