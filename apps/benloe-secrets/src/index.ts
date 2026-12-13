@@ -111,8 +111,20 @@ if (key) {
 }
 
 // ---- dashboard (127.0.0.1, behind Caddy) ----
-buildDashboardApp({ db, key, audit, ownerEmail: OWNER, runtimeDir: RUNTIME_DIR }).listen(HTTP_PORT, '127.0.0.1', () =>
-  console.log(`benloe-secrets dashboard on 127.0.0.1:${HTTP_PORT} (owner ${OWNER})`),
+// Express 5 hands a listen failure (EADDRINUSE, EACCES) to this callback
+// instead of letting it surface as an uncaught 'error' event. Exit on it, so a
+// dashboard that could not bind is a dead process PM2 restarts and reports,
+// not a broker quietly running without one.
+buildDashboardApp({ db, key, audit, ownerEmail: OWNER, runtimeDir: RUNTIME_DIR }).listen(
+  HTTP_PORT,
+  '127.0.0.1',
+  (err?: Error) => {
+    if (err) {
+      console.error(`FATAL: dashboard could not listen on 127.0.0.1:${HTTP_PORT}:`, err.message);
+      process.exit(1);
+    }
+    console.log(`benloe-secrets dashboard on 127.0.0.1:${HTTP_PORT} (owner ${OWNER})`);
+  },
 );
 
 // ---- broker socket (Cabinet) ----
@@ -127,7 +139,13 @@ if (existsSync(SOCKET_PATH)) {
   }
 }
 
-const brokerServer = buildBrokerApp({ db, key, audit, environment: PLAID_ENV }).listen(SOCKET_PATH, () => {
+const brokerServer = buildBrokerApp({ db, key, audit, environment: PLAID_ENV }).listen(SOCKET_PATH, (err?: Error) => {
+  // Same Express 5 rule as the dashboard listener above: a bind failure
+  // arrives here rather than being thrown.
+  if (err) {
+    console.error(`FATAL: broker could not listen on ${SOCKET_PATH}:`, err.message);
+    process.exit(1);
+  }
   // The socket's mode IS the access control, so set it before announcing.
   //
   // We only chmod. The GROUP comes from the setgid bit on SOCKET_DIR (2750,
