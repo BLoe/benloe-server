@@ -1,10 +1,12 @@
+// Must stay the first import: it loads .env before ./services/db (pulled in by
+// the routes below) reads DATABASE_URL at import time.
+import './env';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import cookieParser from 'cookie-parser';
 import path from 'path';
-import dotenv from 'dotenv';
 
 import { authRoutes } from './routes/auth';
 import { userRoutes } from './routes/user';
@@ -13,9 +15,6 @@ import { adminRoutes } from './routes/admin';
 import { claudeRouter } from './routes/claude';
 import { authenticate } from './middleware/auth';
 import { authService } from './services/auth';
-
-// dotenv 17+ prints a banner on every load unless told not to.
-dotenv.config({ quiet: true });
 
 const app = express();
 const PORT = process.env.PORT || 3002;
@@ -50,12 +49,15 @@ const authLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-// Only apply rate limiting to actual authentication endpoints
-app.use('/api/auth/login', authLimiter);
-app.use('/api/auth/register', authLimiter);
-app.use('/api/auth/forgot-password', authLimiter);
-app.use('/api/auth/reset-password', authLimiter);
-// Leave token validation (/api/auth/me) and other endpoints unrestricted
+// Rate-limit the endpoints a stranger can hit to make the service do work:
+// requesting a magic link (sends mail) and redeeming one (token guessing).
+// The limiter used to be mounted on /login, /register, /forgot-password and
+// /reset-password, none of which exist, so it limited nothing.
+// /api/auth/agent-login is left out on purpose: the agents on this box sign in
+// through it from one address, and a shared per-IP budget would lock them out.
+// Token validation (/api/auth/me) stays unrestricted.
+app.use('/api/auth/magic-link', authLimiter);
+app.use('/api/auth/verify', authLimiter);
 
 // CORS configuration
 app.use(
