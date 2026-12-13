@@ -1,5 +1,14 @@
 import path from 'path';
 import { YahooTokens } from '../types';
+import {
+  decryptMode,
+  encryptToken,
+  getTokenKey,
+  isEncrypted,
+  openToken,
+  sealToken,
+  TokenColumn,
+} from './tokenCrypto';
 
 // Import better-sqlite3
 const Database = require('better-sqlite3');
@@ -9,6 +18,10 @@ const db = new Database(dbPath);
 
 // Enable WAL mode for better concurrent access
 db.pragma('journal_mode = WAL');
+
+// Zero freed cells, so a token that is overwritten (refresh, encryption pass)
+// or deleted (disconnect) does not stay readable in the file's free space.
+db.pragma('secure_delete = ON');
 
 export function initDatabase(): void {
   // Create yahoo_tokens table (OAuth 2.0)
@@ -37,7 +50,106 @@ export function initDatabase(): void {
     CREATE INDEX IF NOT EXISTS idx_oauth_states_expires ON oauth_states(expires_at);
   `);
 
+  migrateTokenEncryption();
+
   console.log('Database initialized successfully');
+}
+
+const TOKEN_COLUMNS: TokenColumn[] = ['access_token', 'refresh_token'];
+
+/**
+ * Bring every stored token into the form the configuration asks for. Runs at
+ * every startup, not lazily on the next write: a row is only rewritten when
+ * its owner next uses the app, and the rows most worth protecting are the
+ * long-lived refresh tokens of accounts nobody has opened in months.
+ *
+ * - no key:               nothing is touched; one warning.
+ * - key:                  plaintext values become enc:v1 ciphertext.
+ * - key and MODE=decrypt: enc:v1 values become plaintext again (rollback).
+ *
+ * One transaction, and a value already in the target form is skipped, so a
+ * second run, or a run after a crash, changes nothing. A value that is
+ * encrypted but does not open with this key is left exactly as it is and
+ * counted; getYahooTokens reports that user as not connected.
+ * Throws if YAHOO_TOKEN_ENC_KEY is set but malformed.
+ */
+export function migrateTokenEncryption(): { encrypted: number; decrypted: number; unreadable: number } {
+  const result = { encrypted: 0, decrypted: 0, unreadable: 0 };
+  const key = getTokenKey();
+  const toPlaintext = decryptMode();
+
+  const rows = db
+    .prepare('SELECT user_id, access_token, refresh_token FROM yahoo_tokens')
+    .all() as Array<{ user_id: string; access_token: string; refresh_token: string }>;
+
+  if (!key) {
+    const stranded = rows.filter((r) => TOKEN_COLUMNS.some((c) => isEncrypted(r[c]))).length;
+    console.warn(
+      'YAHOO_TOKEN_ENC_KEY is not set: Yahoo OAuth tokens are stored in plaintext.' +
+        (stranded > 0
+          ? ` ${stranded} stored account(s) are encrypted and cannot be read without it; they show as not connected.`
+          : '')
+    );
+    return result;
+  }
+
+  const update = db.prepare('UPDATE yahoo_tokens SET access_token = ?, refresh_token = ? WHERE user_id = ?');
+
+  db.transaction(() => {
+    for (const row of rows) {
+      const next = { access_token: row.access_token, refresh_token: row.refresh_token };
+      let changed = 0;
+      let unreadable = false;
+
+      for (const column of TOKEN_COLUMNS) {
+        const stored = row[column];
+        if (isEncrypted(stored)) {
+          try {
+            const plain = openToken(stored, column, row.user_id);
+            if (toPlaintext) {
+              next[column] = plain;
+              changed++;
+            }
+          } catch {
+            unreadable = true;
+          }
+        } else if (!toPlaintext) {
+          next[column] = encryptToken(stored, column, row.user_id, key);
+          changed++;
+        }
+      }
+
+      if (unreadable) result.unreadable++;
+      if (changed > 0) {
+        update.run(next.access_token, next.refresh_token, row.user_id);
+        if (toPlaintext) result.decrypted += changed;
+        else result.encrypted += changed;
+      }
+    }
+  })();
+
+  if (result.encrypted > 0 || result.decrypted > 0) {
+    // The pages just rewritten still exist in their old form in the WAL until
+    // it is checkpointed; fold it into the database file and empty it.
+    db.pragma('wal_checkpoint(TRUNCATE)');
+  }
+
+  if (toPlaintext) {
+    console.warn(
+      `YAHOO_TOKEN_ENC_MODE=decrypt: Yahoo OAuth tokens are stored in plaintext (${result.decrypted} value(s) decrypted at this start).`
+    );
+  } else {
+    console.log(
+      `Yahoo OAuth tokens are encrypted at rest (${result.encrypted} plaintext value(s) encrypted at this start).`
+    );
+  }
+  if (result.unreadable > 0) {
+    console.error(
+      `${result.unreadable} stored Yahoo account(s) could not be decrypted with YAHOO_TOKEN_ENC_KEY and were left untouched; they show as not connected.`
+    );
+  }
+
+  return result;
 }
 
 // Yahoo Token Management (OAuth 2.0)
@@ -54,8 +166,8 @@ export function saveYahooTokens(tokens: YahooTokens): void {
 
   stmt.run(
     tokens.userId,
-    tokens.accessToken,
-    tokens.refreshToken,
+    sealToken(tokens.accessToken, 'access_token', tokens.userId),
+    sealToken(tokens.refreshToken, 'refresh_token', tokens.userId),
     tokens.tokenExpires,
     tokens.createdAt,
     tokens.updatedAt
@@ -70,7 +182,25 @@ export function getYahooTokens(userId: string): YahooTokens | null {
     WHERE user_id = ?
   `);
 
-  return stmt.get(userId) as YahooTokens | null;
+  const row = stmt.get(userId) as YahooTokens | undefined;
+  if (!row) return null;
+
+  // A stored value that does not open (modified, wrong key, key missing) is
+  // the same to every caller as no stored tokens: the account is not
+  // connected and the user reconnects, which overwrites the row.
+  try {
+    return {
+      ...row,
+      accessToken: openToken(row.accessToken, 'access_token', userId),
+      refreshToken: openToken(row.refreshToken, 'refresh_token', userId),
+    };
+  } catch (error) {
+    console.error(
+      `Stored Yahoo tokens for user ${userId} could not be decrypted; treating the account as not connected:`,
+      error instanceof Error ? error.message : 'unknown error'
+    );
+    return null;
+  }
 }
 
 export function deleteYahooTokens(userId: string): void {

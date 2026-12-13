@@ -26,6 +26,10 @@ module.exports = {
         PORT: 3005,
         YAHOO_CLIENT_ID: env.YAHOO_CLIENT_ID,
         YAHOO_CLIENT_SECRET: env.YAHOO_CLIENT_SECRET,
+        // Key for the stored Yahoo tokens (backend/src/services/tokenCrypto.ts).
+        // Left out entirely while the secret set has no such key, so the app
+        // sees it as absent rather than as an empty or "undefined" string.
+        ...(env.YAHOO_TOKEN_ENC_KEY ? { YAHOO_TOKEN_ENC_KEY: env.YAHOO_TOKEN_ENC_KEY } : {}),
         YAHOO_CALLBACK_URL: 'https://fantasyhawk.benloe.com/api/oauth/callback',
         AUTH_SERVICE_URL: 'http://localhost:3002',
         DATABASE_PATH: '/srv/benloe/data/fantasy-hawk.db',
