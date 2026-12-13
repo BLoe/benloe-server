@@ -1,7 +1,7 @@
 import Database from 'better-sqlite3';
-import { join } from 'path';
+import { gamenightDbPath } from './dbPath';
 
-const dbPath = join(__dirname, '../../prisma/gamenight.db');
+const dbPath = gamenightDbPath();
 const db: Database.Database = new Database(dbPath);
 
 // Enable foreign keys

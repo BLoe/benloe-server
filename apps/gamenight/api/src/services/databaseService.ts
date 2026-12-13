@@ -1,7 +1,7 @@
 import Database from 'better-sqlite3';
-import { join } from 'path';
+import { gamenightDbPath } from './dbPath';
 
-const dbPath = join(__dirname, '../../prisma/gamenight.db');
+const dbPath = gamenightDbPath();
 const db: Database.Database = new Database(dbPath, {
   verbose: process.env.NODE_ENV === 'development' ? console.log : undefined,
 });
@@ -285,9 +285,16 @@ export const gameService = {
 export const eventService = {
   getAll: (startDate?: Date, endDate?: Date, status?: string): EventWithDetails[] => {
     try {
+      // Every game column is named or aliased. `SELECT e.*, g.*` returned two
+      // columns called id (and description, createdAt, updatedAt), and
+      // better-sqlite3 keeps the last one, so each event came back carrying
+      // its game's id and could not be found, joined, edited or cancelled.
       let query = `
-        SELECT e.*, g.*,
-               g.name as game_name, g.minPlayers, g.maxPlayers, g.imageUrl as game_imageUrl
+        SELECT e.*,
+               g.name as game_name, g.minPlayers, g.maxPlayers, g.imageUrl as game_imageUrl,
+               g.duration, g.complexity, g.bggId, g.bestWith,
+               g.description as game_description,
+               g.createdAt as game_createdAt, g.updatedAt as game_updatedAt
         FROM events e 
         JOIN games g ON e.gameId = g.id
       `;
@@ -336,10 +343,10 @@ export const eventService = {
           duration: row.duration,
           complexity: row.complexity,
           bggId: row.bggId,
-          description: row.description,
+          description: row.game_description,
           bestWith: row.bestWith,
-          createdAt: row.createdAt,
-          updatedAt: row.updatedAt,
+          createdAt: row.game_createdAt,
+          updatedAt: row.game_updatedAt,
         };
 
         const commitments = commitmentService.getByEventId(event.id);
