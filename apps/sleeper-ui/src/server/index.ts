@@ -56,8 +56,9 @@ import {
 // Secrets live in the tmpfs file benloe-secrets renders for THIS app — sleeper-ui's
 // own set merged over 'shared' — not in this app's directory. What the process can
 // see is decided by what is in that set, not by anything in this file.
-loadEnv({ path: '/run/benloe-secrets/sleeper-ui.env' });
-loadEnv();
+// `quiet`: dotenv 17+ otherwise announces each load on stdout.
+loadEnv({ path: '/run/benloe-secrets/sleeper-ui.env', quiet: true });
+loadEnv({ quiet: true });
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const FIXTURES = join(ROOT, 'fixtures');
@@ -291,8 +292,11 @@ async function loadDraftPicks(leagueId: string) {
  * Routes
  * ------------------------------------------------------------------ */
 
+// Generic over the route's params (as is requireSession below): a handler typed
+// with the default params would widen every `req.params.x` on the route to
+// @types/express 5's `string | string[]`, which is only true of a wildcard.
 const wrap =
-  (fn: express.RequestHandler): express.RequestHandler =>
+  <P,>(fn: express.RequestHandler<P>): express.RequestHandler<P> =>
   (req, res, next) =>
     Promise.resolve(fn(req, res, next)).catch(next);
 
@@ -300,11 +304,11 @@ const wrap =
  * Session — whose leagues are we looking at
  * ------------------------------------------------------------------ */
 
-const sessionOf = (req: express.Request): Session | null =>
+const sessionOf = (req: Pick<express.Request, 'headers'>): Session | null =>
   verifySession(readCookie(req.headers.cookie, COOKIE_NAME), SESSION_SECRET);
 
 /** Every league route needs to know who is asking. */
-const requireSession: express.RequestHandler = (req, res, next) => {
+function requireSession<P>(req: express.Request<P>, res: express.Response, next: express.NextFunction) {
   const session = sessionOf(req);
   if (!session) {
     return res.status(401).json({
@@ -314,7 +318,7 @@ const requireSession: express.RequestHandler = (req, res, next) => {
   }
   (req as any).session = session;
   next();
-};
+}
 
 /**
  * The chat token belongs to exactly one Sleeper account. Serving chat to anyone
@@ -799,7 +803,7 @@ app.get(
  * ------------------------------------------------------------------ */
 
 /** Resolve which token, if any, this visitor may read chat with. */
-async function resolveChat(req: express.Request): Promise<
+async function resolveChat(req: Pick<express.Request, 'headers'>): Promise<
   { ok: true; token: string } | { ok: false; status: number; body: Record<string, unknown> }
 > {
   const session = sessionOf(req);
@@ -1199,7 +1203,8 @@ app.get(
 
 const DIST = join(ROOT, 'dist');
 app.use(express.static(DIST, { index: false, maxAge: '1h' }));
-app.get('*', wrap(async (_req, res) => {
+// Express 5 (path-to-regexp 8) has no bare `*`: a wildcard must be named.
+app.get('/{*path}', wrap(async (_req, res) => {
   res.sendFile(join(DIST, 'index.html'));
 }));
 

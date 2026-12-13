@@ -1,6 +1,53 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------ *
+ * Tailwind 4 reads its theme from CSS; this block replaces
+ * tailwind.config.js. It only names the surfaces and inks so utilities
+ * (bg-panel, text-muted, font-display) exist; the tokens the interface
+ * is designed in are the custom properties in :root below.
+ * ------------------------------------------------------------------ */
+@theme {
+  --font-display: 'Barlow Condensed', system-ui, sans-serif;
+  --font-body: Barlow, system-ui, sans-serif;
+
+  --color-ground: #0a0e13;
+  --color-panel: #111820;
+  --color-raised: #161f29;
+  --color-line: #1e2a36;
+  --color-line2: #2a3947;
+  --color-ink: #e8edf2;
+  --color-muted: #93a2b2;
+  --color-dim: #6e7e8d;
+  --color-win: #3fbf7f;
+  --color-loss: #e5484d;
+  --color-live: #f5c518;
+}
+
+/* Tailwind 4 applies hover: only where the device reports a real pointer.
+   This keeps the Tailwind 3 meaning the interface was built and checked
+   against: hover styles apply wherever :hover matches. */
+@custom-variant hover (&:hover);
+
+/* Three defaults Tailwind 4's reset changed, put back so nothing on screen
+   moves: an unqualified `border` was a pale gray hairline rather than the
+   text colour, placeholders were gray-400, and buttons had a pointer. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-400);
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
 
 /* ------------------------------------------------------------------ *
  * Self-hosted Barlow. Condensed carries labels and numerals — the
@@ -63,29 +110,39 @@
   --live: #f5c518;
 }
 
-* { box-sizing: border-box; }
-html, body, #root { height: 100%; }
+/* ------------------------------------------------------------------ *
+ * The element rules here and at the foot of the file sit in the
+ * `utilities` layer deliberately. Tailwind 4 emits everything in cascade
+ * layers, and CSS outside any layer beats layered CSS regardless of
+ * specificity - so left bare, `:focus-visible` below would override a
+ * `focus:` utility it used to lose to. In the utilities layer, after the
+ * utilities themselves, they cascade as they did under Tailwind 3.
+ * ------------------------------------------------------------------ */
+@layer utilities {
+  * { box-sizing: border-box; }
+  html, body, #root { height: 100%; }
 
-body {
-  margin: 0;
-  background: theme('colors.ground');
-  color: theme('colors.ink');
-  font-family: theme('fontFamily.body');
-  font-size: var(--t-body);
-  line-height: 1.45;
-  -webkit-font-smoothing: antialiased;
-  /* Every number here is compared against one above or below it. */
-  font-variant-numeric: tabular-nums;
-}
+  body {
+    margin: 0;
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: var(--t-body);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    /* Every number here is compared against one above or below it. */
+    font-variant-numeric: tabular-nums;
+  }
 
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0 0 auto 0;
-  height: 320px;
-  background: radial-gradient(120% 100% at 50% 0%, rgba(63, 191, 127, 0.06), transparent 70%);
-  pointer-events: none;
-  z-index: 0;
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 320px;
+    background: radial-gradient(120% 100% at 50% 0%, rgba(63, 191, 127, 0.06), transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
 }
 
 @layer components {
@@ -196,25 +253,27 @@ body::before {
   .td { padding: 10px 12px; vertical-align: middle; }
 }
 
-:focus-visible {
-  outline: 2px solid var(--win);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
+@layer utilities {
+  :focus-visible {
+    outline: 2px solid var(--win);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
 
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: theme('colors.ground'); }
-::-webkit-scrollbar-thumb {
-  background: theme('colors.line2');
-  border: 2px solid theme('colors.ground');
-  border-radius: 5px;
-}
-::-webkit-scrollbar-thumb:hover { background: theme('colors.dim'); }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--color-ground); }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-line2);
+    border: 2px solid var(--color-ground);
+    border-radius: 5px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: var(--color-dim); }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
