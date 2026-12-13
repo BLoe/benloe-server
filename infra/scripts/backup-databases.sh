@@ -75,6 +75,17 @@
 #   - A snapshot that fails any step is deleted and logged as FAIL, and the
 #     run goes on to the next database.
 #
+# WHAT IS LEFT OUT OF A SNAPSHOT. fantasy-hawk keeps each user's Yahoo OAuth
+# tokens in yahoo_tokens, as plaintext until YAHOO_TOKEN_ENC_KEY is in its
+# secret set and as `enc:v1:` ciphertext after. A backup is kept for weeks
+# and the newest three for ever, so a plaintext refresh token copied here
+# outlives the row it came from. Rows of that table whose tokens are not
+# ciphertext are therefore deleted from the snapshot of data/fantasy-hawk.db
+# (by a process running as `nobody`, snapshot in, snapshot out; the live
+# database is not touched) and the log says how many. Restored from such a
+# snapshot, those users are simply "not connected" and sign in to Yahoo
+# again. Encrypted rows are kept whole. See REDACTOR.
+#
 # A database owned by root (gavel's) is the one case root reads itself. Its
 # path still runs through claude-worker's directories, so the directory is
 # first pinned by a bind mount inside a private mount namespace, and it is
@@ -151,6 +162,51 @@ except BaseException as e:
     sys.exit("        check failed: %.300r" % (str(e) or type(e).__name__))
 sys.exit(0 if rows == [("ok",)] else "        quick_check: %.300r" % (rows[:3],))
 '
+
+# Run as nobody, snapshot on stdin, the snapshot to keep on stdout. What it
+# does is in the header ("WHAT IS LEFT OUT OF A SNAPSHOT"). A snapshot with
+# nothing to leave out is passed through byte for byte. Otherwise the rows are
+# deleted with secure_delete and the image is rebuilt (VACUUM), so the tokens
+# are not left behind in free pages; the WAL marking in the header is put
+# back as it was. A database without the table, or without those columns, is
+# passed through: the app has changed and there is nothing here that is known
+# to be a token.
+REDACTOR='
+import resource, sqlite3, sys
+try:
+    lim = int(sys.argv[1]) * 1024 * 1024
+    resource.setrlimit(resource.RLIMIT_AS, (lim, lim))
+    orig = sys.stdin.buffer.read()
+    data = bytearray(orig)
+    wal = bytes(data[18:20]) == b"\x02\x02"
+    if wal:
+        data[18:20] = b"\x01\x01"
+    c = sqlite3.connect(":memory:")
+    c.deserialize(data)
+    del data
+    n = 0
+    if c.execute("select 1 from sqlite_master where type = ? and name = ?", ("table", "yahoo_tokens")).fetchone():
+        cols = [r[1] for r in c.execute("pragma table_info(yahoo_tokens)")]
+        conds = ["(%s is not null and substr(%s, 1, 7) <> ?)" % (k, k) for k in ("access_token", "refresh_token") if k in cols]
+        if conds:
+            c.execute("pragma secure_delete = on")
+            n = c.execute("delete from yahoo_tokens where " + " or ".join(conds), ["enc:v1:"] * len(conds)).rowcount
+            c.commit()
+    if n:
+        c.execute("vacuum")
+        out = bytearray(c.serialize())
+        if wal:
+            out[18:20] = b"\x02\x02"
+        sys.stdout.buffer.write(out)
+        sys.stderr.write("        left out: %d row(s) of yahoo_tokens holding unencrypted tokens\n" % n)
+    else:
+        sys.stdout.buffer.write(orig)
+    sys.stdout.buffer.flush()
+except BaseException as e:
+    sys.exit("        redaction failed: %.300r" % (str(e) or type(e).__name__))
+'
+# The snapshots it is run on, by their path inside the backup.
+declare -A REDACT=([data/fantasy-hawk.db]=1)
 
 # Runs a command with only PATH in its environment and no open files beyond 0,
 # 1 and 2 (subprocess closes the rest; every call below redirects 0 itself,
@@ -249,6 +305,19 @@ snapshot() { # <path of the database> <its path inside the backup, which is also
     if [[ $ok -eq 0 && ! -s "$dest" ]]; then
         echo "        the read produced nothing"
         ok=1
+    fi
+    # A snapshot that should have been redacted and could not be is a failed
+    # snapshot: it is deleted below rather than kept with the tokens in it.
+    if [[ $ok -eq 0 && -n "${REDACT[$label]:-}" ]]; then
+        as_uid 65534 65534 /usr/bin/python3 -I -c "$REDACTOR" "$MEM_LIMIT_MB" < "$dest" > "$dest.redacted" || ok=$?
+        if [[ $ok -eq 0 && ! -s "$dest.redacted" ]]; then
+            echo "        the redaction produced nothing"
+            ok=1
+        fi
+        if [[ $ok -eq 0 ]]; then
+            mv -f -- "$dest.redacted" "$dest" || ok=1
+        fi
+        rm -f -- "$dest.redacted" || echo "        could not remove $dest.redacted" >&2
     fi
     if [[ $ok -eq 0 ]]; then
         as_uid 65534 65534 /usr/bin/python3 -I -c "$CHECKER" "$MEM_LIMIT_MB" < "$dest" || ok=$?

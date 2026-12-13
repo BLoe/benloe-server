@@ -256,5 +256,46 @@ has "$T/names.log" "ok    data/sub/y.sqlite3"
 hasnt "$T/names.log" "backups/z.db"
 has "$T/names.log" "9 database(s), 0 failure(s)"
 
+echo "# 9. data/fantasy-hawk.db: rows of yahoo_tokens with unencrypted tokens are left out of the snapshot"
+python3 -I -c '
+import sqlite3, sys
+c = sqlite3.connect(sys.argv[1])
+c.execute("pragma journal_mode=wal")
+c.execute("create table t(x)")
+c.executemany("insert into t values(?)", [("row %d" % i * 30,) for i in range(50)])
+c.execute("create table yahoo_tokens(user_id text primary key, access_token text, refresh_token text, token_expires integer)")
+c.execute("insert into yahoo_tokens values(?,?,?,1)", ("plain", "PLAINACCESSMARKER" * 40, "PLAINREFRESHMARKER"))
+c.execute("insert into yahoo_tokens values(?,?,?,1)", ("half", "enc:v1:aaaa:bbbb:cccc", "HALFPLAINMARKER"))
+c.execute("insert into yahoo_tokens values(?,?,?,1)", ("enc", "enc:v1:KEPTACCESS:bbbb:cccc", "enc:v1:KEPTREFRESH:bbbb:cccc"))
+c.commit()
+' "$T/data/fantasy-hawk.db"
+chown 61001:61001 "$T/data/fantasy-hawk.db"*
+tokens() { python3 -I -c 'import sqlite3,sys; print(" ".join(r[0] for r in sqlite3.connect("file:"+sys.argv[1]+"?mode=ro", uri=True).execute("select user_id from yahoo_tokens order by 1")))' "$1"; }
+run redact
+is "$rc" 0 "exit status"
+has "$T/redact.log" "left out: 2 row(s) of yahoo_tokens holding unencrypted tokens"
+has "$T/redact.log" "ok    data/fantasy-hawk.db"
+has "$T/redact.log" "10 database(s), 0 failure(s)"
+is "$(tokens "$last/data/fantasy-hawk.db")" "enc" "token rows in the snapshot"
+is "$(rows "$last/data/fantasy-hawk.db")" 50 "the other table in the snapshot"
+is "$(grep -c -a -e PLAINACCESSMARKER -e PLAINREFRESHMARKER -e HALFPLAINMARKER "$last/data/fantasy-hawk.db" || true)" 0 "plaintext tokens anywhere in the snapshot file"
+has "$last/data/fantasy-hawk.db" "enc:v1:KEPTREFRESH"
+is "$(tokens "$T/data/fantasy-hawk.db")" "enc half plain" "token rows in the live database, untouched"
+is "$(find "$last" -name '*.redacted' | wc -l)" 0 "no working file left in the backup"
+is "$(find "$last" ! -user root -o -perm /077 | wc -l)" 0 "everything in the backup is still root's alone"
+echo "#    once every row is ciphertext the snapshot is the database, byte for byte as read"
+python3 -I -c 'import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); c.execute("delete from yahoo_tokens where user_id <> ?", ("enc",)); c.commit()' "$T/data/fantasy-hawk.db"
+chown 61001:61001 "$T/data/fantasy-hawk.db"*
+run redact-none
+is "$rc" 0 "exit status"
+hasnt "$T/redact-none.log" "left out"
+is "$(tokens "$last/data/fantasy-hawk.db")" "enc" "the encrypted row is kept"
+echo "#    a database of that name without the table is saved as it is"
+rm -f "$T/data/fantasy-hawk.db"*
+mkdb "$T/data/fantasy-hawk.db" 61001 5
+run redact-notable
+is "$rc" 0 "exit status"
+is "$(rows "$last/data/fantasy-hawk.db")" 5 "rows"
+
 echo "$checks checks, $bad failed"
 [[ $bad -eq 0 ]]
