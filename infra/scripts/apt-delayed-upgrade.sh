@@ -25,6 +25,14 @@
 #      Ubuntu's own archive keeps superseded versions consistent with each
 #      other and ages in normally, so nothing from it is held.
 #
+#      Consequence, and it is the intended one: a version installed this way
+#      is 7 days old but has usually been replaced upstream already. "At
+#      least 7 days old" is the rule; "not yet replaced" was never achievable
+#      for a repo that replaces its only .deb more often than that.
+#
+# DRY_RUN=1 installs, upgrades and removes nothing. It still refreshes the apt
+# indexes, empties the download cache, and fetches and prunes held .debs.
+#
 # Runs daily via apt-delayed-upgrade.timer (see infra/systemd/).
 # Note: this replaces unattended-upgrades' install step, so security updates
 # are ALSO delayed 7 days — deliberate supply-chain caution over patch speed.
@@ -87,7 +95,9 @@ done < <(apt-get dist-upgrade --print-uris -qq)
 
 echo "--- $allowed eligible, $deferred deferred ---"
 
-if (( allowed > 0 )); then
+if (( allowed > 0 )) && [[ "${DRY_RUN:-0}" == 1 ]]; then
+    echo "DRY_RUN: not upgrading"
+elif (( allowed > 0 )); then
     DEBIAN_FRONTEND=noninteractive apt-get \
         -o Dir::Etc::PreferencesParts="$PINDIR" \
         -o Dpkg::Options::=--force-confdef \
@@ -106,7 +116,11 @@ for stamp in "$HOLD_DIR"/*.first-seen; do
     name=${base%%_*}; ver=${base#*_}; ver=${ver//%3a/:}
     seen=$(cat "$stamp" 2>/dev/null || echo "")
     debs=("$HOLD_DIR/${name}_${base#*_}"_*.deb)
-    inst=$(dpkg-query -W -f='${Version}' "$name" 2>/dev/null || echo "")
+    # Only a fully installed package counts. dpkg-query also reports a version
+    # for one that was removed with its config left behind ("rc"), and a held
+    # .deb must not put back something that was deliberately removed.
+    inst=$(dpkg-query -W -f='${db:Status-Abbrev} ${Version}' "$name" 2>/dev/null \
+           | awk '$1=="ii"{print $2}')
     if [[ -z "$inst" || ${#debs[@]} -ne 1 || ! "$seen" =~ ^[0-9]+$ ]] \
        || dpkg --compare-versions "$ver" le "$inst"; then
         rm -f "$stamp" "${debs[@]}"

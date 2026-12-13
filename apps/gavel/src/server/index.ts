@@ -221,6 +221,13 @@ app.get('/{*path}', (_req, res) => {
 });
 
 await importSnapshots();
-app.listen(PORT, '127.0.0.1', () => {
+app.listen(PORT, '127.0.0.1', (err?: Error) => {
+  // Express 5 hands a listen failure (EADDRINUSE, EACCES) to this callback
+  // instead of crashing the process as Express 4 did. Exit non-zero so pm2
+  // records a failed start rather than a log line that says "listening".
+  if (err) {
+    console.error(`gavel failed to listen on 127.0.0.1:${PORT}: ${err.message}`);
+    process.exit(1);
+  }
   console.log(`[gavel] listening on 127.0.0.1:${PORT}`);
 });

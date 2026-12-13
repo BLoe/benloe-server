@@ -477,6 +477,13 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
   res.status(err?.status ?? 500).json({ error: err?.message ?? 'internal error' });
 });
 
-app.listen(PORT, '127.0.0.1', () => {
+app.listen(PORT, '127.0.0.1', (err?: Error) => {
+  // Express 5 hands a listen failure (EADDRINUSE, EACCES) to this callback
+  // instead of crashing the process as Express 4 did. Exit non-zero so pm2
+  // records a failed start rather than a log line that says "listening".
+  if (err) {
+    console.error(`waker failed to listen on 127.0.0.1:${PORT}: ${err.message}`);
+    process.exit(1);
+  }
   console.log(`waker listening on 127.0.0.1:${PORT} (source=${sourceName()})`);
 });

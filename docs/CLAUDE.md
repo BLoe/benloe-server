@@ -224,6 +224,12 @@ this includes security updates, deliberately).
   `Last-Modified` date in the archive pool and pins away anything younger
   than 7 days, then runs a normal `dist-upgrade`. Covers the Ubuntu, Caddy,
   and Chrome repos uniformly.
+- Chrome and Caddy come from repos that keep only their newest .deb, and
+  Chrome ships more often than weekly, so by `Last-Modified` alone it never
+  aged in (it sat on 146 for nine months). A deferred .deb from a non-Ubuntu
+  repo is fetched into `/var/cache/apt-delayed-upgrade/` the day it is first
+  seen and installed from there once held 7 days — by then usually already
+  replaced upstream. `DRY_RUN=1` previews without installing.
 - Schedule: `apt-delayed-upgrade.timer`, daily ~06:30 UTC. Units live in
   `infra/systemd/` (source of truth) and are **copied** to
   `/etc/systemd/system/` — after editing, re-copy and `systemctl daemon-reload`.
