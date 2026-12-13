@@ -240,7 +240,7 @@ Recorded because each one would have shipped silently.
 
 ```
 npm run dev        # api on 3012, vite on 5312
-npm run build      # browser bundle → dist/
+npm run build      # browser bundle → dist/ (live only after `cabinet-privops publish-static waker`)
 npm run capture    # re-freeze fixtures from every upstream
 npm run check      # typecheck, tests, verify, links, mobile
 ```

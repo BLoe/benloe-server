@@ -199,7 +199,11 @@ See `docs/YAHOO_API_STRUCTURE.md` for detailed documentation on:
 
 ## Security Considerations
 
-- OAuth tokens stored encrypted in SQLite
+- OAuth tokens stored encrypted in SQLite (AES-256-GCM, `backend/src/services/tokenCrypto.ts`)
+  once `YAHOO_TOKEN_ENC_KEY` (64 hex characters) is in the `fantasy-hawk` secret set and passed
+  through the ecosystem config; without the key they are plaintext and startup logs a warning.
+  Losing or changing the key means every user reconnects Yahoo. To go back to plaintext, start
+  once with `YAHOO_TOKEN_ENC_MODE=decrypt` and the key still set.
 - CORS restricted to benloe.com domain
 - Helmet.js security headers
 - All traffic over HTTPS via Caddy

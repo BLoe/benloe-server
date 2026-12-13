@@ -15,6 +15,7 @@ import { adminRoutes } from './routes/admin';
 import { claudeRouter } from './routes/claude';
 import { authenticate } from './middleware/auth';
 import { authService } from './services/auth';
+import { isAllowedOrigin, safeRedirect, scriptJson } from './services/origins';
 
 const app = express();
 const PORT = process.env.PORT || 3002;
@@ -53,8 +54,12 @@ const authLimiter = rateLimit({
 // requesting a magic link (sends mail) and redeeming one (token guessing).
 // The limiter used to be mounted on /login, /register, /forgot-password and
 // /reset-password, none of which exist, so it limited nothing.
-// /api/auth/agent-login is left out on purpose: the agents on this box sign in
-// through it from one address, and a shared per-IP budget would lock them out.
+// /api/auth/agent-login is left out on purpose. A limit there buys nothing: an
+// agent key is 192 random bits looked up by its SHA-256, so it cannot be
+// guessed at any rate, and /api/auth/me accepts the same key as a Bearer token
+// and has to stay unlimited (every app calls it on every request). It would
+// cost something: everything on this box reaches us as 127.0.0.1, so one
+// harness with a stale key would spend the budget for every agent.
 // Token validation (/api/auth/me) stays unrestricted.
 app.use('/api/auth/magic-link', authLimiter);
 app.use('/api/auth/verify', authLimiter);
@@ -63,14 +68,10 @@ app.use('/api/auth/verify', authLimiter);
 app.use(
   cors({
     origin: function (origin, callback) {
-      // Allow requests from benloe.com subdomains and main domain
-      if (
-        !origin ||
-        origin === 'https://benloe.com' ||
-        origin === 'http://benloe.com' ||
-        origin.includes('.benloe.com') ||
-        origin.includes('localhost')
-      ) {
+      // No Origin header (same-origin navigation, server-to-server), or
+      // benloe.com / a true subdomain / a localhost dev server. Decided on the
+      // parsed hostname — see services/origins.ts.
+      if (!origin || isAllowedOrigin(origin)) {
         callback(null, true);
       } else {
         console.log('CORS blocked origin:', origin);
@@ -102,6 +103,10 @@ app.use(express.static(path.join(__dirname, '../public')));
 // View engine setup
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, '../views'));
+// Available in every template: how a value gets into an inline <script>, and
+// the redirect check, so a view is safe whatever its route handed it.
+app.locals.scriptJson = scriptJson;
+app.locals.safeRedirect = safeRedirect;
 
 // Routes
 app.use('/api/auth', authRoutes);
@@ -146,7 +151,7 @@ app.get('/', async (req, res) => {
   }
 
   // No token or invalid token, show login page
-  const redirectUrl = req.query.redirect as string;
+  const redirectUrl = safeRedirect(req.query.redirect, '');
   res.render('login', { redirectUrl });
 });
 
@@ -160,7 +165,8 @@ app.get('/admin', authenticate, (req, res) => {
 });
 
 app.get('/verify', (req, res) => {
-  const { token, redirect } = req.query;
+  const token = typeof req.query.token === 'string' ? req.query.token : '';
+  const redirect = safeRedirect(req.query.redirect, '/dashboard');
   res.render('verify', { token, redirect });
 });
 

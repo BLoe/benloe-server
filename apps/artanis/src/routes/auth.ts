@@ -2,6 +2,7 @@ import { Router, type Response } from 'express';
 import { z } from 'zod';
 
 import { authService } from '../services/auth';
+import { safeRedirect } from '../services/origins';
 
 const router = Router();
 
@@ -30,7 +31,13 @@ router.post('/magic-link', async (req, res) => {
     console.log('Magic link request body:', req.body);
     const { email, redirectUrl } = magicLinkSchema.parse(req.body);
 
-    await authService.sendMagicLink(email, redirectUrl);
+    // The redirect travels in the emailed link, so an unvetted one would let
+    // anybody have artanis mail a genuine sign-in link that ends on their
+    // site. Dropped here if it is not ours; /verify then uses its default.
+    await authService.sendMagicLink(
+      email,
+      safeRedirect(redirectUrl, '') || undefined
+    );
 
     return res.json({
       message: 'Magic link sent successfully',
@@ -119,7 +126,10 @@ router.post('/agent-login', async (req, res) => {
 router.get('/agent-login', async (req, res) => {
   try {
     const key = String(req.query.token ?? '');
-    const redirect = String(req.query.redirect ?? 'https://cabinet.benloe.com');
+    const redirect = safeRedirect(
+      req.query.redirect,
+      'https://cabinet.benloe.com'
+    );
     if (!key) return res.status(400).send('agent key required');
     const { jwtToken } = await authService.agentLogin(key);
     setSessionCookie(res, jwtToken);

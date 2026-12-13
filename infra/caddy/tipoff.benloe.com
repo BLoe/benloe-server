@@ -17,7 +17,7 @@ tipoff.benloe.com {
                 redir https://auth.benloe.com/?redirect=https://tipoff.benloe.com{uri} 302
             }
         }
-        root * /srv/benloe/apps/tipoff/public
+        root * /var/www/benloe/tipoff
         file_server
     }
 
@@ -29,7 +29,8 @@ tipoff.benloe.com {
         X-Frame-Options DENY
         Referrer-Policy strict-origin-when-cross-origin
         X-Robots-Tag "noindex, nofollow"
-        # A re-run snapshot must reach the next reload.
+        # A re-run snapshot must reach the next reload (once it is published:
+        # `cabinet-privops publish-static tipoff`).
         Cache-Control "no-cache"
     }
 

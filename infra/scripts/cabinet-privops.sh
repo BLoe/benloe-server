@@ -126,8 +126,12 @@ case "$cmd" in
       fitness)     src=/srv/benloe/apps/fitness/dist ;;
       gamenight)   src=/srv/benloe/apps/gamenight/dist ;;
       home)        src=/srv/benloe/static/benloe.com ;;
+      kickball)    src=/srv/benloe/apps/kickball/web/dist ;;
+      sleeper)     src=/srv/benloe/apps/sleeper-ui/dist ;;
+      tipoff)      src=/srv/benloe/apps/tipoff/public ;;
+      waker)       src=/srv/benloe/apps/waker/dist ;;
       weights)     src=/srv/benloe/static/weights.benloe.com ;;
-      *) echo "usage: $cmd {arch|cabinet|dada|fantasyhawk|fitness|gamenight|home|weights}" >&2; exit 1 ;;
+      *) echo "usage: $cmd {arch|cabinet|dada|fantasyhawk|fitness|gamenight|home|kickball|sleeper|tipoff|waker|weights}" >&2; exit 1 ;;
     esac
     served=/var/www/benloe
     releases="$served/.releases/$site"
