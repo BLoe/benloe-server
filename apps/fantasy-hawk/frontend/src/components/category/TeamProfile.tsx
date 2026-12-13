@@ -136,7 +136,7 @@ export function TeamProfile({ leagueKey }: TeamProfileProps) {
                 {profile.puntCategories.map((cat) => (
                   <span
                     key={cat}
-                    className="text-xs px-2 py-0.5 rounded bg-red-500/10 text-red-400"
+                    className="text-xs px-2 py-0.5 rounded-sm bg-red-500/10 text-red-400"
                   >
                     {cat}
                   </span>
@@ -178,7 +178,10 @@ export function TeamProfile({ leagueKey }: TeamProfileProps) {
                   borderRadius: '8px',
                 }}
                 labelStyle={{ color: '#f3f4f6' }}
-                formatter={(value: number) => [`${value.toFixed(0)}%`, 'Percentile']}
+                formatter={(value) => [
+                  typeof value === 'number' ? `${value.toFixed(0)}%` : value,
+                  'Percentile',
+                ]}
               />
             </RadarChart>
           </ResponsiveContainer>
@@ -200,12 +203,12 @@ export function TeamProfile({ leagueKey }: TeamProfileProps) {
               profile.strengths.map((cat) => (
                 <div
                   key={cat.statId}
-                  className="flex items-center justify-between p-2 bg-court-base rounded"
+                  className="flex items-center justify-between p-2 bg-court-base rounded-sm"
                 >
                   <div>
                     <span className="text-sm text-gray-100">{cat.displayName}</span>
                     <span
-                      className={`ml-2 text-xs px-2 py-0.5 rounded ${getClassificationColor(cat.classification)}`}
+                      className={`ml-2 text-xs px-2 py-0.5 rounded-sm ${getClassificationColor(cat.classification)}`}
                     >
                       {cat.classification}
                     </span>
@@ -240,12 +243,12 @@ export function TeamProfile({ leagueKey }: TeamProfileProps) {
               profile.weaknesses.map((cat) => (
                 <div
                   key={cat.statId}
-                  className="flex items-center justify-between p-2 bg-court-base rounded"
+                  className="flex items-center justify-between p-2 bg-court-base rounded-sm"
                 >
                   <div>
                     <span className="text-sm text-gray-100">{cat.displayName}</span>
                     <span
-                      className={`ml-2 text-xs px-2 py-0.5 rounded ${getClassificationColor(cat.classification)}`}
+                      className={`ml-2 text-xs px-2 py-0.5 rounded-sm ${getClassificationColor(cat.classification)}`}
                     >
                       {cat.classification}
                     </span>
@@ -311,7 +314,7 @@ export function TeamProfile({ leagueKey }: TeamProfileProps) {
                     </span>
                   </td>
                   <td className="py-2 px-3 text-center">
-                    <span className={`text-xs px-2 py-0.5 rounded ${getClassificationColor(cat.classification)}`}>
+                    <span className={`text-xs px-2 py-0.5 rounded-sm ${getClassificationColor(cat.classification)}`}>
                       {cat.classification}
                     </span>
                   </td>

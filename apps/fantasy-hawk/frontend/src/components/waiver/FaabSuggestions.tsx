@@ -184,7 +184,7 @@ export function FaabSuggestions({ leagueKey }: FaabSuggestionsProps) {
                 </span>
 
                 {/* Player Image */}
-                <div className="flex-shrink-0">
+                <div className="shrink-0">
                   {suggestion.player.imageUrl ? (
                     <img
                       src={suggestion.player.imageUrl}
@@ -227,7 +227,7 @@ export function FaabSuggestions({ leagueKey }: FaabSuggestionsProps) {
               <div className="mt-2 flex items-center justify-between text-xs">
                 <span className="text-gray-400">{suggestion.reasoning}</span>
                 <div className="flex items-center gap-2">
-                  <span className={`px-2 py-0.5 rounded ${getCompetitionColor(suggestion.competition)}`}>
+                  <span className={`px-2 py-0.5 rounded-sm ${getCompetitionColor(suggestion.competition)}`}>
                     {suggestion.competition} competition
                   </span>
                   <span className="text-gray-500">

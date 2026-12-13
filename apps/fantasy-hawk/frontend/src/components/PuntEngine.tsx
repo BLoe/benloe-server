@@ -138,7 +138,7 @@ export function PuntEngine({ selectedLeague }: PuntEngineProps) {
               The key is to <strong>fully commit</strong> to your strategy. Half-committing to a punt
               leaves you mediocre in all categories instead of dominant in your target categories.
             </p>
-            <div className="flex gap-6 mt-4">
+            <div className="flex gap-6">
               <div>
                 <span className="text-green-400 font-medium">Benefits:</span>
                 <ul className="list-disc list-inside text-gray-400 mt-1">

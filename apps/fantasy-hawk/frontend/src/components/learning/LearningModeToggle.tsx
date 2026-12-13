@@ -48,7 +48,7 @@ export function LearningModeToggle({ compact = false }: LearningModeToggleProps)
         role="switch"
       >
         <span
-          className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
+          className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow-sm transition-transform ${
             isEnabled ? 'translate-x-6' : 'translate-x-0.5'
           }`}
         />

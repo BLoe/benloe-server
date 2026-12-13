@@ -175,7 +175,7 @@ export function Scoreboard({ matchup, onRefresh, isRefreshing }: ScoreboardProps
           {categories.map((cat) => (
             <div
               key={cat.statId}
-              className={`grid grid-cols-5 gap-2 px-3 py-2 rounded ${getCategoryRowClass(cat.winner)}`}
+              className={`grid grid-cols-5 gap-2 px-3 py-2 rounded-sm ${getCategoryRowClass(cat.winner)}`}
             >
               <div className="col-span-1 font-medium text-gray-200">
                 {cat.displayName}
@@ -208,8 +208,8 @@ export function ScoreboardSkeleton() {
     <div className="space-y-6 animate-pulse" data-testid="matchup-scoreboard-loading">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div className="h-4 w-32 bg-gray-700 rounded" />
-        <div className="h-4 w-20 bg-gray-700 rounded" />
+        <div className="h-4 w-32 bg-gray-700 rounded-sm" />
+        <div className="h-4 w-20 bg-gray-700 rounded-sm" />
       </div>
 
       {/* Main Scoreboard */}
@@ -219,15 +219,15 @@ export function ScoreboardSkeleton() {
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 bg-gray-700 rounded-lg" />
             <div className="space-y-2">
-              <div className="h-4 w-24 bg-gray-700 rounded" />
-              <div className="h-3 w-16 bg-gray-700 rounded" />
+              <div className="h-4 w-24 bg-gray-700 rounded-sm" />
+              <div className="h-3 w-16 bg-gray-700 rounded-sm" />
             </div>
           </div>
-          <div className="h-10 w-20 bg-gray-700 rounded" />
+          <div className="h-10 w-20 bg-gray-700 rounded-sm" />
           <div className="flex items-center gap-3">
             <div className="space-y-2">
-              <div className="h-4 w-24 bg-gray-700 rounded" />
-              <div className="h-3 w-16 bg-gray-700 rounded" />
+              <div className="h-4 w-24 bg-gray-700 rounded-sm" />
+              <div className="h-3 w-16 bg-gray-700 rounded-sm" />
             </div>
             <div className="w-12 h-12 bg-gray-700 rounded-lg" />
           </div>
@@ -236,7 +236,7 @@ export function ScoreboardSkeleton() {
         {/* Category Rows */}
         <div className="space-y-2">
           {[...Array(9)].map((_, i) => (
-            <div key={i} className="h-8 bg-gray-700/50 rounded" />
+            <div key={i} className="h-8 bg-gray-700/50 rounded-sm" />
           ))}
         </div>
       </div>
