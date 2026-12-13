@@ -1,7 +1,7 @@
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 
-const dbPath = path.join('/var/apps/data', 'dada.db');
+const dbPath = process.env.DATABASE_PATH || path.join('/srv/benloe/data', 'dada.db');
 const db = new sqlite3.Database(dbPath);
 
 console.log('Initializing DADA database...');

@@ -62,13 +62,14 @@ shared one, so keys other apps hold are not in the file at all.
 # Unit tests — rating fit, simulator, optimizer constraints, DB wiring
 cd api && npm test
 
-# Integration tests — runs its own API on :3010 with a throwaway database,
+# Integration tests — runs its own API on :3909 with a throwaway database,
 # so it never touches the real roster
 npx playwright test --config apps/kickball/playwright.config.ts   # from /srv/benloe
 
 # Deploy
 cd api && npm run build
 cd ../web && npm run build
+cabinet-privops publish-static kickball   # web/dist -> /var/www/benloe/kickball, what Caddy serves
 pm2 restart kickball-api
 ```
 

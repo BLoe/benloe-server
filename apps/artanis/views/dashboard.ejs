@@ -220,7 +220,7 @@
         cancelEditBtn.addEventListener('click', () => {
             profileEdit.classList.add('hidden');
             profileDisplay.classList.remove('hidden');
-            nameInput.value = '<%= user.name || "" %>';
+            nameInput.value = <%- scriptJson(user.name || '') %>;
         });
         
         saveProfileBtn.addEventListener('click', async () => {
@@ -329,6 +329,8 @@
             }
         }
 
+        function escapeHtml(s) { return String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
         function renderApiKeys(keys) {
             if (keys.length === 0) {
                 apiKeysList.innerHTML = '<div class="text-center py-4 text-gray-400">No API keys configured</div>';
@@ -337,24 +339,24 @@
             }
 
             apiKeysList.innerHTML = keys.map(key => `
-                <div class="flex items-center justify-between p-3 bg-white rounded-lg border border-gray-200" data-provider="${key.provider}">
+                <div class="flex items-center justify-between p-3 bg-white rounded-lg border border-gray-200" data-provider="${escapeHtml(key.provider)}">
                     <div class="flex-1">
                         <div class="flex items-center gap-2">
                             <span class="font-medium text-sm" style="color: var(--text-primary);">
-                                ${key.provider.charAt(0).toUpperCase() + key.provider.slice(1)}
+                                ${escapeHtml(key.provider.charAt(0).toUpperCase() + key.provider.slice(1))}
                             </span>
                             <span class="text-xs px-2 py-0.5 bg-green-100 text-green-700 rounded-full">Connected</span>
                         </div>
                         <div class="flex items-center gap-2 mt-1">
-                            <span class="font-mono text-xs" style="color: var(--text-muted);">${key.keyHint}</span>
-                            ${key.label ? `<span class="text-xs" style="color: var(--text-secondary);">• ${key.label}</span>` : ''}
+                            <span class="font-mono text-xs" style="color: var(--text-muted);">${escapeHtml(key.keyHint)}</span>
+                            ${key.label ? `<span class="text-xs" style="color: var(--text-secondary);">• ${escapeHtml(key.label)}</span>` : ''}
                         </div>
                     </div>
                     <div class="flex gap-2">
-                        <button onclick="testApiKey('${key.provider}')" class="text-xs px-3 py-1.5 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-colors">
+                        <button onclick="testApiKey(this.closest('[data-provider]').dataset.provider)" class="text-xs px-3 py-1.5 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-colors">
                             Test
                         </button>
-                        <button onclick="deleteApiKey('${key.provider}')" class="text-xs px-3 py-1.5 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors">
+                        <button onclick="deleteApiKey(this.closest('[data-provider]').dataset.provider)" class="text-xs px-3 py-1.5 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors">
                             Delete
                         </button>
                     </div>

@@ -317,13 +317,17 @@ That is the only way to screenshot a Sunday-lock page on a Tuesday.
 ## 8. Deploying
 
 ```
-npm run build                      # browser bundle -> dist/, served by Caddy
+npm run build                      # browser bundle -> dist/
+cabinet-privops publish-static waker   # dist/ -> /var/www/benloe/waker, what Caddy serves
 pm2 restart waker-api              # the Node API on 3012
 ```
 
-Caddy serves `dist/` directly and proxies `/api/*`. **Rebuild before restarting**
-— PM2 only runs the server; the browser bundle is a separate artifact and a
-restart alone will serve the old one.
+Caddy serves the published copy in root-owned `/var/www/benloe/waker` and
+proxies `/api/*`; it never reads `dist/` (see "Deployment Workflow" in
+`docs/CLAUDE.md` for why). **Build and publish before restarting** — PM2 only
+runs the server; the browser bundle is a separate artifact, and a build that
+was not published changes nothing users see. `cabinet-privops rollback-static
+waker` returns to the previous published bundle.
 
 Env comes from `/run/benloe-secrets/waker.env` via `ecosystem.config.cjs`, which
 reads it by hand because PM2 has no access to the app's `node_modules`. Waker

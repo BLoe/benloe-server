@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 /**
  * Kickball integration tests.
  *
- * These run against a throwaway API on port 3010 with its own database, so a
+ * These run against a throwaway API on port 3909 with its own database, so a
  * test run never touches the real roster or the published lineups. The API is
  * started with KICKBALL_TEST_USER, which stands in for an Artanis session and
  * is ignored entirely when NODE_ENV is production.
@@ -15,10 +15,10 @@ import { defineConfig, devices } from '@playwright/test';
  *   npx playwright test --config apps/kickball/playwright.config.ts
  */
 
-// The defaults date from before sleeper-ui took port 3010 on the box; set the
+// 3909 is outside the range the box hands to services (3000-30xx); set the
 // KICKBALL_E2E_* variables to run where those are taken.
 const TEST_DB = process.env.KICKBALL_E2E_DB ?? '/tmp/kickball-e2e.db';
-const API_PORT = Number(process.env.KICKBALL_E2E_API_PORT ?? 3010);
+const API_PORT = Number(process.env.KICKBALL_E2E_API_PORT ?? 3909);
 const WEB_PORT = Number(process.env.KICKBALL_E2E_WEB_PORT ?? 4173);
 
 export default defineConfig({

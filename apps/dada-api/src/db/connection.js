@@ -8,7 +8,7 @@ async function getDb() {
   if (db) return db;
 
   db = await open({
-    filename: path.join('/var/apps/data', 'dada.db'),
+    filename: process.env.DATABASE_PATH || path.join('/srv/benloe/data', 'dada.db'),
     driver: sqlite3.Database
   });
 

@@ -13,7 +13,7 @@ export default defineConfig({
   preview: {
     port: 4173,
     proxy: {
-      '/api': { target: `http://localhost:${process.env.KICKBALL_TEST_PORT ?? 3010}`, changeOrigin: true },
+      '/api': { target: `http://localhost:${process.env.KICKBALL_TEST_PORT ?? 3909}`, changeOrigin: true },
     },
   },
   build: {

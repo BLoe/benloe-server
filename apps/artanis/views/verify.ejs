@@ -20,8 +20,8 @@
     </div>
 
     <script>
-        const token = '<%= token || "" %>';
-        const redirectUrl = '<%= redirect || "/dashboard" %>';
+        const token = <%- scriptJson(typeof token === 'string' ? token : '') %>;
+        const redirectUrl = <%- scriptJson(safeRedirect(redirect, '/dashboard')) %>;
         
         async function verifyToken() {
             if (!token) {

@@ -4,9 +4,9 @@ waker.benloe.com {
         reverse_proxy 127.0.0.1:3012
     }
 
-    # React SPA, served straight off disk by Caddy.
+    # React SPA: the root-owned copy made by `cabinet-privops publish-static waker`.
     handle {
-        root * /srv/benloe/apps/waker/dist
+        root * /var/www/benloe/waker
         try_files {path} /index.html
         file_server
     }

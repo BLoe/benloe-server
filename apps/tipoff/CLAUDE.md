@@ -4,8 +4,10 @@ What happened at the 2026 draft, and the to-do list for next October, is in
 [NOTES.md](NOTES.md). Read it before the next draft.
 
 The fantasy **NBA** snake-draft board for Ben's 12-team Yahoo keeper league.
-Live at https://tipoff.benloe.com, **owner-only**. Caddy serves `public/`
-directly but asks `tipoff-api` (`server.mjs`, PM2, port 3014) first via
+Live at https://tipoff.benloe.com, **owner-only**. Caddy serves the
+root-owned copy of `public/` that `cabinet-privops publish-static tipoff` makes
+in `/var/www/benloe/tipoff` (**re-publish after any change to `public/`,
+including a re-run snapshot**), but asks `tipoff-api` (`server.mjs`, PM2, port 3014) first via
 `forward_auth` → `/api/gate`: 204 for Ben, 401 → redirect to artanis, 403 for
 anyone else signed in. No secrets; the owner email is in the ecosystem file.
 
