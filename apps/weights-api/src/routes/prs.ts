@@ -1,9 +1,8 @@
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../db';
 import { authenticate } from '../middleware/auth';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // GET /api/prs - Get user's current PRs for all exercises
 router.get('/', authenticate, async (req, res) => {
@@ -56,7 +55,7 @@ router.get('/history', authenticate, async (req, res) => {
 // POST /api/prs - Update a PR for an exercise
 router.post('/', authenticate, async (req, res) => {
   try {
-    const { exerciseId, weight } = req.body;
+    const { exerciseId, weight } = req.body ?? {};
 
     if (!exerciseId || !weight || weight <= 0) {
       return res.status(400).json({ error: 'Exercise ID and weight are required' });

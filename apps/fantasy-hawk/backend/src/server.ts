@@ -10,7 +10,8 @@ import { fantasyRoutes } from './routes/fantasy';
 // benloe-secrets renders one tmpfs file per app: fantasy-hawk's own secret set
 // merged over 'shared'. Reading any other app's file is not a rule we enforce
 // here — the Yahoo keys are simply the only credentials in this one.
-dotenv.config({ path: '/run/benloe-secrets/fantasy-hawk.env' });
+// quiet: dotenv 17+ prints an "injected env" line to stdout on every load.
+dotenv.config({ path: '/run/benloe-secrets/fantasy-hawk.env', quiet: true });
 
 const app = express();
 const PORT = process.env.PORT || 3005;
@@ -75,7 +76,14 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
   });
 });
 
-app.listen(Number(PORT), '127.0.0.1', () => {
+// Express 5 hands a listen failure (EADDRINUSE and the like) to this callback
+// instead of letting it throw. Exit so PM2 restarts the process rather than
+// leaving it alive with nothing listening.
+app.listen(Number(PORT), '127.0.0.1', (error?: Error) => {
+  if (error) {
+    console.error(`Fantasy Hawk API failed to listen on port ${PORT}:`, error);
+    process.exit(1);
+  }
   console.log(`Fantasy Hawk API running on port ${PORT}`);
   console.log(`Environment: ${process.env.NODE_ENV}`);
   console.log(`Frontend URL: ${process.env.FRONTEND_URL}`);

@@ -1,9 +1,9 @@
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
 import { z } from 'zod';
 
+import { prisma } from '../services/db';
+
 const router = Router();
-const prisma = new PrismaClient();
 
 const updateProfileSchema = z.object({
   name: z.string().min(1, 'Name is required').optional(),
@@ -71,7 +71,7 @@ router.patch('/profile', async (req, res) => {
     if (error instanceof z.ZodError) {
       return res.status(400).json({
         error: 'Invalid request data',
-        details: error.errors,
+        details: error.issues,
       });
     }
 

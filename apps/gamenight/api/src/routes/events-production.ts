@@ -41,7 +41,7 @@ router.get('/:id', (req, res) => {
 // POST /api/events - Create new event (requires auth)
 router.post('/', authenticate, (req, res) => {
   try {
-    const { title, gameId, dateTime, location, description, commitmentDeadline } = req.body;
+    const { title, gameId, dateTime, location, description, commitmentDeadline } = req.body ?? {};
     const userId = req.user!.id;
 
     if (!gameId || !dateTime) {
@@ -102,7 +102,7 @@ router.put('/:id', authenticate, (req, res) => {
       return res.status(400).json({ error: 'Cannot update completed or cancelled events' });
     }
 
-    const { title, dateTime, location, description, commitmentDeadline } = req.body;
+    const { title, dateTime, location, description, commitmentDeadline } = req.body ?? {};
     const updateData: Record<string, string | null | undefined> = {};
 
     if (title !== undefined) updateData.title = title;
@@ -127,7 +127,7 @@ router.put('/:id', authenticate, (req, res) => {
 router.post('/:id/commit', authenticate, (req, res) => {
   try {
     const { id: eventId } = req.params;
-    const { action, notes } = req.body;
+    const { action, notes } = req.body ?? {};
     const userId = req.user!.id;
 
     if (!['join', 'leave', 'decline'].includes(action)) {
@@ -253,7 +253,7 @@ router.delete('/:id', authenticate, (req, res) => {
 router.post('/recurring', authenticate, async (req, res) => {
   try {
     const { title, gameId, dateTime, location, description, commitmentDeadline, recurring } =
-      req.body;
+      req.body ?? {};
     const userId = req.user!.id;
 
     if (!gameId || !dateTime || !recurring) {
@@ -328,7 +328,7 @@ router.put('/:id/recurring', authenticate, async (req, res) => {
   try {
     const { id } = req.params;
     const userId = req.user!.id;
-    const { updateFuture, ...eventData } = req.body;
+    const { updateFuture, ...eventData } = req.body ?? {};
 
     const existingEvent = eventService.getById(id);
     if (!existingEvent) {
@@ -363,7 +363,7 @@ router.delete('/:id/recurring', authenticate, async (req, res) => {
   try {
     const { id } = req.params;
     const userId = req.user!.id;
-    const { cancelFuture } = req.body;
+    const { cancelFuture } = req.body ?? {};
 
     const existingEvent = eventService.getById(id);
     if (!existingEvent) {

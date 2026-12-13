@@ -223,7 +223,7 @@ export function PlayerSelector({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search players by name..."
-                className="w-full pl-10 pr-4 py-2 bg-court-base rounded-lg text-gray-100 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-hawk-orange/50"
+                className="w-full pl-10 pr-4 py-2 bg-court-base rounded-lg text-gray-100 placeholder-gray-500 focus:outline-hidden focus:ring-2 focus:ring-hawk-orange/50"
                 autoFocus
                 data-testid="player-search-input"
               />

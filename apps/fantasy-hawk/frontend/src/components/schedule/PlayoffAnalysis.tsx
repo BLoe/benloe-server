@@ -103,7 +103,7 @@ export function PlayoffAnalysis({ selectedLeague }: PlayoffAnalysisProps) {
   return (
     <div className="space-y-6" data-testid="schedule-playoff-analysis">
       {/* Playoff Overview Header */}
-      <div className="card bg-gradient-to-r from-hawk-orange/20 to-transparent border border-hawk-orange/30">
+      <div className="card bg-linear-to-r/srgb from-hawk-orange/20 to-transparent border border-hawk-orange/30">
         <div className="flex items-center gap-3 mb-4">
           <Trophy className="w-6 h-6 text-hawk-orange" />
           <h3 className="font-semibold text-gray-100 text-lg">Fantasy Playoff Analysis</h3>
@@ -243,7 +243,7 @@ export function PlayoffAnalysis({ selectedLeague }: PlayoffAnalysisProps) {
                     {team.team}
                   </span>
                   {team.isOnRoster && (
-                    <span className="text-xs bg-hawk-teal/30 text-hawk-teal px-2 py-0.5 rounded">
+                    <span className="text-xs bg-hawk-teal/30 text-hawk-teal px-2 py-0.5 rounded-sm">
                       On Roster
                     </span>
                   )}
@@ -253,13 +253,13 @@ export function PlayoffAnalysis({ selectedLeague }: PlayoffAnalysisProps) {
                     {Object.entries(team.gamesByWeek).map(([week, games]) => (
                       <span
                         key={week}
-                        className="text-xs bg-court-surface px-1.5 py-0.5 rounded text-gray-400"
+                        className="text-xs bg-court-surface px-1.5 py-0.5 rounded-sm text-gray-400"
                       >
                         {games}
                       </span>
                     ))}
                   </div>
-                  <span className="font-bold text-green-400 min-w-[2rem] text-right">
+                  <span className="font-bold text-green-400 min-w-8 text-right">
                     {team.totalGames}
                   </span>
                 </div>
@@ -290,7 +290,7 @@ export function PlayoffAnalysis({ selectedLeague }: PlayoffAnalysisProps) {
                     {team.team}
                   </span>
                   {team.isOnRoster && (
-                    <span className="text-xs bg-red-500/30 text-red-400 px-2 py-0.5 rounded">
+                    <span className="text-xs bg-red-500/30 text-red-400 px-2 py-0.5 rounded-sm">
                       On Roster
                     </span>
                   )}
@@ -300,13 +300,13 @@ export function PlayoffAnalysis({ selectedLeague }: PlayoffAnalysisProps) {
                     {Object.entries(team.gamesByWeek).map(([week, games]) => (
                       <span
                         key={week}
-                        className="text-xs bg-court-surface px-1.5 py-0.5 rounded text-gray-400"
+                        className="text-xs bg-court-surface px-1.5 py-0.5 rounded-sm text-gray-400"
                       >
                         {games}
                       </span>
                     ))}
                   </div>
-                  <span className="font-bold text-red-400 min-w-[2rem] text-right">
+                  <span className="font-bold text-red-400 min-w-8 text-right">
                     {team.totalGames}
                   </span>
                 </div>

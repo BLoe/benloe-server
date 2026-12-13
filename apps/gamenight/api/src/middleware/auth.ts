@@ -25,7 +25,16 @@ async function validateTokenWithAuthService(token: string): Promise<AuthUser | n
   }
 }
 
-export async function authenticate(req: Request, res: Response, next: NextFunction): Promise<void> {
+// Generic in the route's params so that a route which names its parameters
+// (`/:id`) keeps them typed as plain strings in the handler after this
+// middleware. With @types/express 5 an unparameterised `Request` means "any
+// params, including wildcard arrays", which would widen every `req.params.id`
+// downstream to `string | string[]`.
+export async function authenticate<P>(
+  req: Request<P>,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
   try {
     const token = req.cookies['token'];
 
@@ -50,8 +59,8 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
   }
 }
 
-export async function optionalAuth(
-  req: Request,
+export async function optionalAuth<P>(
+  req: Request<P>,
   _res: Response,
   next: NextFunction
 ): Promise<void> {

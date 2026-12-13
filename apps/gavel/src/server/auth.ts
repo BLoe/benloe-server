@@ -83,7 +83,7 @@ export function isOwner(user: AuthUser | null): boolean {
   return !!user && user.email.toLowerCase() === OWNER;
 }
 
-export async function currentUser(req: Request): Promise<AuthUser | null> {
+export async function currentUser(req: Pick<Request, 'headers'>): Promise<AuthUser | null> {
   const stub = testUser();
   if (stub) return stub;
   const token = readCookie(req.headers.cookie, 'token');
@@ -92,7 +92,9 @@ export async function currentUser(req: Request): Promise<AuthUser | null> {
 }
 
 export function requireOwner() {
-  return async function (req: Request, res: Response, next: NextFunction): Promise<void> {
+  // Generic over the route's params so that sitting in front of a handler does
+  // not widen `req.params.id` to @types/express 5's `string | string[]`.
+  return async function <P>(req: Request<P>, res: Response, next: NextFunction): Promise<void> {
     const user = await currentUser(req);
     if (!user) {
       res.status(401).json({ error: 'Sign in at auth.benloe.com.', needsAuth: true });

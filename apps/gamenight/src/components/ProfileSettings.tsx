@@ -26,41 +26,44 @@ export default function ProfileSettings() {
     timezone: user?.timezone || 'America/New_York',
   });
 
-  // Load user's events
+  // Load the user's events once a user is known. eventsLoading starts out true
+  // and every state update happens in a promise callback: setting state
+  // synchronously in an effect is what eslint-plugin-react-hooks 7 rejects.
+  // (A change of user goes through App's full-page loading state, which
+  // remounts this page, so the flag never needs raising again here.)
   useEffect(() => {
-    if (user) {
-      loadUserEvents();
+    if (!user) {
+      return;
     }
-  }, [user]);
 
-  const loadUserEvents = async () => {
-    try {
-      setEventsLoading(true);
-      // Get events for the past 6 months
-      const startDate = new Date();
-      startDate.setMonth(startDate.getMonth() - 6);
-      const endDate = new Date();
-      endDate.setMonth(endDate.getMonth() + 6);
+    // Get events for the past 6 months
+    const startDate = new Date();
+    startDate.setMonth(startDate.getMonth() - 6);
+    const endDate = new Date();
+    endDate.setMonth(endDate.getMonth() + 6);
 
-      const { events } = await eventsApi.getAll({
+    eventsApi
+      .getAll({
         start: startDate.toISOString(),
         end: endDate.toISOString(),
+      })
+      .then(({ events }) => {
+        // Filter events where user is creator or committed
+        const myEvents = events.filter(
+          (event) =>
+            event.creatorId === user.id ||
+            event.commitments.some((c) => c.userId === user.id && c.status === 'COMMITTED')
+        );
+
+        setUserEvents(myEvents);
+      })
+      .catch((error) => {
+        console.error('Failed to load user events:', error);
+      })
+      .finally(() => {
+        setEventsLoading(false);
       });
-
-      // Filter events where user is creator or committed
-      const myEvents = events.filter(
-        (event) =>
-          event.creatorId === user?.id ||
-          event.commitments.some((c) => c.userId === user?.id && c.status === 'COMMITTED')
-      );
-
-      setUserEvents(myEvents);
-    } catch (error) {
-      console.error('Failed to load user events:', error);
-    } finally {
-      setEventsLoading(false);
-    }
-  };
+  }, [user]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,7 +121,7 @@ export default function ProfileSettings() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Profile Form */}
         <div className="lg:col-span-2">
-          <div className="bg-white shadow rounded-lg">
+          <div className="bg-white shadow-sm rounded-lg">
             <div className="px-6 py-4 border-b border-gray-200">
               <h2 className="text-lg font-medium text-gray-900">Profile Information</h2>
             </div>
@@ -149,7 +152,7 @@ export default function ProfileSettings() {
                   type="email"
                   value={user.email}
                   disabled
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm bg-gray-50 text-gray-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-xs bg-gray-50 text-gray-500"
                 />
                 <p className="text-xs text-gray-500 mt-1">Email cannot be changed here</p>
               </div>
@@ -165,7 +168,7 @@ export default function ProfileSettings() {
                   name="name"
                   value={formData.name}
                   onChange={handleInputChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-xs focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                   placeholder="Enter your display name"
                 />
               </div>
@@ -180,7 +183,7 @@ export default function ProfileSettings() {
                   name="timezone"
                   value={formData.timezone}
                   onChange={handleInputChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-xs focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                 >
                   <option value="America/New_York">Eastern Time</option>
                   <option value="America/Chicago">Central Time</option>
@@ -226,7 +229,7 @@ export default function ProfileSettings() {
                   type="submit"
                   disabled={loading}
                   className={clsx(
-                    'w-full sm:w-auto px-6 py-2 border border-transparent text-sm font-medium rounded-md text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500',
+                    'w-full sm:w-auto px-6 py-2 border border-transparent text-sm font-medium rounded-md text-white focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500',
                     loading ? 'bg-gray-400 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700'
                   )}
                 >
@@ -240,7 +243,7 @@ export default function ProfileSettings() {
         {/* Stats Sidebar */}
         <div className="space-y-6">
           {/* Stats Cards */}
-          <div className="bg-white shadow rounded-lg p-6">
+          <div className="bg-white shadow-sm rounded-lg p-6">
             <h3 className="text-lg font-medium text-gray-900 mb-4">Your Stats</h3>
             <div className="space-y-4">
               <div className="flex items-center">
@@ -270,13 +273,13 @@ export default function ProfileSettings() {
           </div>
 
           {/* Recent Events */}
-          <div className="bg-white shadow rounded-lg p-6">
+          <div className="bg-white shadow-sm rounded-lg p-6">
             <h3 className="text-lg font-medium text-gray-900 mb-4">Recent Activity</h3>
             {eventsLoading ? (
               <div className="animate-pulse space-y-3">
-                <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-                <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-                <div className="h-4 bg-gray-200 rounded w-2/3"></div>
+                <div className="h-4 bg-gray-200 rounded-sm w-3/4"></div>
+                <div className="h-4 bg-gray-200 rounded-sm w-1/2"></div>
+                <div className="h-4 bg-gray-200 rounded-sm w-2/3"></div>
               </div>
             ) : userEvents.length === 0 ? (
               <p className="text-sm text-gray-500">No recent game night activity</p>
@@ -290,7 +293,7 @@ export default function ProfileSettings() {
                     <div className="text-gray-500">
                       {format(new Date(event.dateTime), 'MMM d, yyyy')}
                       {event.creatorId === user.id && (
-                        <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
+                        <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-blue-100 text-blue-800">
                           Host
                         </span>
                       )}

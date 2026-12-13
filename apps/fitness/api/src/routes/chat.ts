@@ -1,16 +1,15 @@
-import { Router, Request, Response } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { Router } from 'express';
+import { prisma } from '../db';
 import { FITNESS_TOOLS } from '../tools/definitions';
 import { executeToolCall } from '../services/toolExecutor';
 import { buildSystemPrompt } from '../services/systemPrompt';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 const AUTH_SERVICE_URL = process.env.AUTH_SERVICE_URL || 'http://localhost:3002';
 
 // Send message to AI and get response
-router.post('/message', async (req: Request, res: Response) => {
+router.post('/message', async (req, res) => {
   try {
     const userId = req.user!.id;
     const token = req.cookies.token;
@@ -175,7 +174,7 @@ router.post('/message', async (req: Request, res: Response) => {
 });
 
 // Get chat history
-router.get('/history', async (req: Request, res: Response) => {
+router.get('/history', async (req, res) => {
   try {
     const userId = req.user!.id;
     const { limit } = req.query;
@@ -194,7 +193,7 @@ router.get('/history', async (req: Request, res: Response) => {
 });
 
 // Clear chat history
-router.delete('/history', async (req: Request, res: Response) => {
+router.delete('/history', async (req, res) => {
   try {
     const userId = req.user!.id;
 

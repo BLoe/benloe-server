@@ -1,7 +1,7 @@
 const typescriptEslint = require('@typescript-eslint/eslint-plugin');
 const typescriptParser = require('@typescript-eslint/parser');
 const prettierPlugin = require('eslint-plugin-prettier');
-const importPlugin = require('eslint-plugin-import');
+const importPlugin = require('eslint-plugin-import-x');
 const securityPlugin = require('eslint-plugin-security');
 
 module.exports = [
@@ -18,7 +18,7 @@ module.exports = [
     plugins: {
       '@typescript-eslint': typescriptEslint,
       prettier: prettierPlugin,
-      import: importPlugin,
+      'import-x': importPlugin,
       security: securityPlugin,
     },
     rules: {
@@ -43,7 +43,7 @@ module.exports = [
       '@typescript-eslint/no-var-requires': 'error',
 
       // Import rules (simplified)
-      'import/no-duplicates': 'error',
+      'import-x/no-duplicates': 'error',
 
       // Security rules (basic ones that work)
       'security/detect-object-injection': 'warn',

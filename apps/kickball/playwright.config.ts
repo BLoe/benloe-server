@@ -15,9 +15,11 @@ import { defineConfig, devices } from '@playwright/test';
  *   npx playwright test --config apps/kickball/playwright.config.ts
  */
 
-const TEST_DB = '/tmp/kickball-e2e.db';
-const API_PORT = 3010;
-const WEB_PORT = 4173;
+// The defaults date from before sleeper-ui took port 3010 on the box; set the
+// KICKBALL_E2E_* variables to run where those are taken.
+const TEST_DB = process.env.KICKBALL_E2E_DB ?? '/tmp/kickball-e2e.db';
+const API_PORT = Number(process.env.KICKBALL_E2E_API_PORT ?? 3010);
+const WEB_PORT = Number(process.env.KICKBALL_E2E_WEB_PORT ?? 4173);
 
 export default defineConfig({
   testDir: '../../tests/kickball',

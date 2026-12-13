@@ -33,7 +33,8 @@ import { currentUser, isOwner, requireOwner } from './auth.js';
 
 // gavel's own set. Authentication is delegated to artanis, so this app holds no
 // session key at all — there is nothing here to leak.
-loadEnv({ path: '/run/benloe-secrets/gavel.env' });
+// dotenv 17+ announces every load on stdout unless told not to.
+loadEnv({ path: '/run/benloe-secrets/gavel.env', quiet: true });
 
 const PORT = Number(process.env.PORT || 3013);
 const DATA_DIR = process.env.GAVEL_DATA_DIR || '/srv/benloe/data/gavel';
@@ -213,12 +214,20 @@ app.patch('/api/league/:id/picks/:seq', requireAuth, (req, res) => {
 
 const DIST = join(process.cwd(), 'dist');
 app.use(express.static(DIST, { index: false, maxAge: '1y' }));
-app.get('*', (_req, res) => {
+// Express 5 (path-to-regexp 8) has no bare `*`: a wildcard must be named.
+app.get('/{*path}', (_req, res) => {
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   res.sendFile(join(DIST, 'index.html'));
 });
 
 await importSnapshots();
-app.listen(PORT, '127.0.0.1', () => {
+app.listen(PORT, '127.0.0.1', (err?: Error) => {
+  // Express 5 hands a listen failure (EADDRINUSE, EACCES) to this callback
+  // instead of crashing the process as Express 4 did. Exit non-zero so pm2
+  // records a failed start rather than a log line that says "listening".
+  if (err) {
+    console.error(`gavel failed to listen on 127.0.0.1:${PORT}: ${err.message}`);
+    process.exit(1);
+  }
   console.log(`[gavel] listening on 127.0.0.1:${PORT}`);
 });

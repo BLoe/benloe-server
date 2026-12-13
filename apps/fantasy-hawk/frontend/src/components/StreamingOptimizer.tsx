@@ -108,7 +108,7 @@ export function StreamingOptimizer({ selectedLeague }: StreamingOptimizerProps) 
               {selectedTeam && (
                 <button
                   onClick={() => setSelectedTeam(null)}
-                  className="ml-auto text-xs px-2 py-1 rounded bg-hawk-orange text-white hover:bg-hawk-orange/80"
+                  className="ml-auto text-xs px-2 py-1 rounded-sm bg-hawk-orange text-white hover:bg-hawk-orange/80"
                 >
                   Clear: {selectedTeam}
                 </button>

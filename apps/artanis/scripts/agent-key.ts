@@ -10,13 +10,20 @@
  * the SHA-256 hash.
  */
 import dotenv from 'dotenv';
-dotenv.config({ path: '/run/benloe-secrets/artanis.env' });
+dotenv.config({ path: '/run/benloe-secrets/artanis.env', quiet: true });
 
 import crypto from 'crypto';
+import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3';
 import { PrismaClient } from '@prisma/client';
 
+// Prisma 7: connect through the driver adapter. 'unixepoch-ms' matches how every
+// DateTime in artanis.db is stored — see src/services/db.ts before changing it.
+// The database moved out of /srv/benloe/data to /var/lib/artanis (2026-08-02).
 const prisma = new PrismaClient({
-  datasources: { db: { url: 'file:/srv/benloe/data/artanis.db' } },
+  adapter: new PrismaBetterSqlite3(
+    { url: process.env.DATABASE_URL ?? 'file:/var/lib/artanis/artanis.db' },
+    { timestampFormat: 'unixepoch-ms' }
+  ),
 });
 
 const hash = (raw: string) => crypto.createHash('sha256').update(raw).digest('hex');

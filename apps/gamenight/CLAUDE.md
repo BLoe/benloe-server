@@ -25,7 +25,7 @@ The Game Night Scheduler is a web application that solves the commitment problem
 
 **Frontend**:
 
-- React 18 with TypeScript for type safety
+- React 19 with TypeScript for type safety
 - Tailwind CSS + Headless UI for modern, responsive design
 - Zustand for lightweight state management
 - Vite for fast builds and development

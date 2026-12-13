@@ -1,11 +1,11 @@
-import { Router, Request, Response } from 'express';
+import { Router } from 'express';
 
 const router = Router();
 
 const WEIGHTS_API_URL = process.env.WEIGHTS_API_URL || 'http://localhost:3003';
 
 // Proxy to get PRs from weights-api (read-only)
-router.get('/prs', async (req: Request, res: Response) => {
+router.get('/prs', async (req, res) => {
   try {
     const token = req.cookies.token;
 
@@ -31,7 +31,7 @@ router.get('/prs', async (req: Request, res: Response) => {
 });
 
 // Proxy to get exercises from weights-api (read-only)
-router.get('/exercises', async (req: Request, res: Response) => {
+router.get('/exercises', async (req, res) => {
   try {
     const token = req.cookies.token;
 
@@ -57,7 +57,7 @@ router.get('/exercises', async (req: Request, res: Response) => {
 });
 
 // Proxy to get PR history from weights-api (read-only)
-router.get('/prs/history', async (req: Request, res: Response) => {
+router.get('/prs/history', async (req, res) => {
   try {
     const token = req.cookies.token;
 

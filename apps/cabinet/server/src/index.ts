@@ -198,7 +198,16 @@ const app = buildApp({
   plaid,
 });
 
-app.listen(PORT, '127.0.0.1', () => {
+app.listen(PORT, '127.0.0.1', (err?: Error) => {
+  // Express 5 passes a listen failure (EADDRINUSE, EACCES) to this callback
+  // instead of letting the server's 'error' event crash the process, which is
+  // what Express 4 did. Without this the process would log "listening", arm
+  // the scheduler below and run with no HTTP listener at all. Exit non-zero so
+  // PM2 sees a failed start, exactly as before.
+  if (err) {
+    console.error(`cabinet-api failed to listen on 127.0.0.1:${PORT}: ${err.message}`);
+    process.exit(1);
+  }
   console.log(`cabinet-api listening on 127.0.0.1:${PORT} (auth mode: ${runtime.authMode})`);
 });
 

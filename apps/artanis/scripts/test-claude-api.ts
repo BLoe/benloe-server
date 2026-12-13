@@ -9,7 +9,7 @@
  */
 
 import dotenv from 'dotenv';
-dotenv.config({ path: '/run/benloe-secrets/artanis.env' });
+dotenv.config({ path: '/run/benloe-secrets/artanis.env', quiet: true });
 
 const API_KEY = process.env.ANTHROPIC_API_KEY;
 const API_URL = 'https://api.anthropic.com/v1/messages';

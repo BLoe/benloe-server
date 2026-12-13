@@ -90,7 +90,7 @@ export function RecommendationsPanel({ leagueKey }: RecommendationsPanelProps) {
             <button
               key={pos}
               onClick={() => setPositionFilter(pos)}
-              className={`px-2 py-1 text-xs rounded transition-colors ${
+              className={`px-2 py-1 text-xs rounded-sm transition-colors ${
                 positionFilter === pos
                   ? 'bg-hawk-orange text-white'
                   : 'bg-court-surface text-gray-400 hover:text-gray-200'
@@ -126,12 +126,12 @@ export function RecommendationsPanel({ leagueKey }: RecommendationsPanelProps) {
             >
               <div className="flex items-center gap-3">
                 {/* Rank */}
-                <div className="flex-shrink-0 w-6 h-6 rounded-full bg-court-base flex items-center justify-center">
+                <div className="shrink-0 w-6 h-6 rounded-full bg-court-base flex items-center justify-center">
                   <span className="text-xs font-medium text-gray-400">{index + 1}</span>
                 </div>
 
                 {/* Player Image */}
-                <div className="flex-shrink-0">
+                <div className="shrink-0">
                   {rec.player.imageUrl ? (
                     <img
                       src={rec.player.imageUrl}
@@ -156,7 +156,7 @@ export function RecommendationsPanel({ leagueKey }: RecommendationsPanelProps) {
                         {rec.player.status}
                       </span>
                     )}
-                    <span className={`text-xs px-2 py-0.5 rounded ${getPriorityColor(rec.priority)}`}>
+                    <span className={`text-xs px-2 py-0.5 rounded-sm ${getPriorityColor(rec.priority)}`}>
                       {rec.priority}
                     </span>
                   </div>
@@ -171,7 +171,7 @@ export function RecommendationsPanel({ leagueKey }: RecommendationsPanelProps) {
 
                 {/* Games This Week */}
                 {rec.gamesThisWeek > 0 && (
-                  <div className="flex-shrink-0 flex items-center gap-1 text-sm">
+                  <div className="shrink-0 flex items-center gap-1 text-sm">
                     <Calendar className="w-4 h-4 text-gray-500" />
                     <span className="text-gray-300">{rec.gamesThisWeek}</span>
                   </div>
@@ -179,7 +179,7 @@ export function RecommendationsPanel({ leagueKey }: RecommendationsPanelProps) {
 
                 {/* Trend */}
                 {rec.trend === 'rising' && (
-                  <TrendingUp className="w-4 h-4 text-green-400 flex-shrink-0" />
+                  <TrendingUp className="w-4 h-4 text-green-400 shrink-0" />
                 )}
               </div>
 
@@ -195,7 +195,7 @@ export function RecommendationsPanel({ leagueKey }: RecommendationsPanelProps) {
                   {rec.fillsNeeds.slice(0, 4).map((need) => (
                     <span
                       key={need}
-                      className="text-xs px-2 py-0.5 rounded bg-hawk-indigo/20 text-hawk-indigo"
+                      className="text-xs px-2 py-0.5 rounded-sm bg-hawk-indigo/20 text-hawk-indigo"
                     >
                       {need}
                     </span>

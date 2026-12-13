@@ -144,7 +144,7 @@ export function getToolDefinitions(): Array<{
 /**
  * Simple Zod to JSON Schema converter
  */
-function zodToJsonSchema(schema: z.ZodTypeAny): Record<string, unknown> {
+function zodToJsonSchema(schema: z.ZodType): Record<string, unknown> {
   const result: Record<string, unknown> = {
     type: 'object',
     properties: {},
@@ -158,7 +158,7 @@ function zodToJsonSchema(schema: z.ZodTypeAny): Record<string, unknown> {
     const required: string[] = [];
 
     for (const [key, value] of Object.entries(shape)) {
-      const zodValue = value as z.ZodTypeAny;
+      const zodValue = value;
       properties[key] = zodPropertyToJsonSchema(zodValue);
 
       // Check if optional
@@ -174,18 +174,26 @@ function zodToJsonSchema(schema: z.ZodTypeAny): Record<string, unknown> {
   return result;
 }
 
-function zodPropertyToJsonSchema(schema: z.ZodTypeAny): Record<string, unknown> {
+function zodPropertyToJsonSchema(schema: z.core.$ZodType): Record<string, unknown> {
+  // zod 4 types a wrapper's inner schema as the core base type. Every schema
+  // in schemas.ts is built with the classic `z` API, so this always holds; it
+  // is checked rather than assumed so a schema from elsewhere fails loudly.
+  if (!(schema instanceof z.ZodType)) {
+    throw new Error('zodPropertyToJsonSchema: unsupported schema type');
+  }
+
   const result: Record<string, unknown> = {};
 
   // Handle optional
   if (schema instanceof z.ZodOptional) {
-    return zodPropertyToJsonSchema(schema._def.innerType);
+    return zodPropertyToJsonSchema(schema.unwrap());
   }
 
-  // Handle default
+  // Handle default (zod 4: def.defaultValue is the value itself; in zod 3 it
+  // was a function returning it)
   if (schema instanceof z.ZodDefault) {
-    const inner = zodPropertyToJsonSchema(schema._def.innerType);
-    inner.default = schema._def.defaultValue();
+    const inner = zodPropertyToJsonSchema(schema.unwrap());
+    inner.default = schema.def.defaultValue;
     return inner;
   }
 

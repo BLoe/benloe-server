@@ -540,7 +540,7 @@ export function registerSurfaceRoutes(app: Express, deps: SurfaceDeps): void {
 
   app.get('/api/today', (_req: Request, res: Response) => res.json(todayView(db)));
 
-  app.get('/api/domains/:domain', (req: Request, res: Response) => {
+  app.get('/api/domains/:domain', (req: Request<{ domain: string }>, res: Response) => {
     const v = domainView(req.params.domain!, db);
     if (!v) return res.status(404).json({ error: 'no such domain' });
     res.json(v);
@@ -600,7 +600,7 @@ export function registerSurfaceRoutes(app: Express, deps: SurfaceDeps): void {
     res.json({ files, lessons: [] });
   });
 
-  app.put('/api/memory/:name', (req: Request, res: Response) => {
+  app.put('/api/memory/:name', (req: Request<{ name: string }>, res: Response) => {
     const content = (req.body as { content?: string })?.content;
     if (typeof content !== 'string') return res.status(400).json({ error: 'content required' });
     if (!deps.memory) return res.status(503).json({ error: 'memory store unavailable' });

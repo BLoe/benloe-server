@@ -192,7 +192,7 @@ export function TrendCharts({ leagueKey }: TrendChartsProps) {
               <button
                 key={w}
                 onClick={() => setNumWeeks(w)}
-                className={`px-3 py-1.5 text-xs rounded transition-colors ${
+                className={`px-3 py-1.5 text-xs rounded-sm transition-colors ${
                   numWeeks === w
                     ? 'bg-hawk-orange text-white'
                     : 'text-gray-400 hover:text-gray-200'
@@ -209,7 +209,7 @@ export function TrendCharts({ leagueKey }: TrendChartsProps) {
         <div className="flex gap-1 bg-court-base rounded-lg p-1">
           <button
             onClick={() => setShowRanks(true)}
-            className={`px-3 py-1.5 text-xs rounded transition-colors ${
+            className={`px-3 py-1.5 text-xs rounded-sm transition-colors ${
               showRanks
                 ? 'bg-hawk-orange text-white'
                 : 'text-gray-400 hover:text-gray-200'
@@ -220,7 +220,7 @@ export function TrendCharts({ leagueKey }: TrendChartsProps) {
           </button>
           <button
             onClick={() => setShowRanks(false)}
-            className={`px-3 py-1.5 text-xs rounded transition-colors ${
+            className={`px-3 py-1.5 text-xs rounded-sm transition-colors ${
               !showRanks
                 ? 'bg-hawk-orange text-white'
                 : 'text-gray-400 hover:text-gray-200'
@@ -259,9 +259,14 @@ export function TrendCharts({ leagueKey }: TrendChartsProps) {
                   borderRadius: '8px',
                 }}
                 labelStyle={{ color: '#f3f4f6' }}
+                // recharts 3 sorts tooltip rows by name unless told otherwise;
+                // a constant key keeps them in the order the lines are declared.
+                itemSorter={() => 0}
               />
               <Legend
                 wrapperStyle={{ paddingTop: '10px' }}
+                // Same for the legend (recharts 3 default: alphabetical).
+                itemSorter={null}
               />
               {displayCategories.map((cat, index) => (
                 <Line
@@ -337,7 +342,7 @@ export function TrendCharts({ leagueKey }: TrendChartsProps) {
               .map((cat) => (
                 <div
                   key={cat.statId}
-                  className="flex items-center justify-between p-2 bg-court-base rounded"
+                  className="flex items-center justify-between p-2 bg-court-base rounded-sm"
                 >
                   <span className="text-sm text-gray-100">{cat.abbr}</span>
                   <span className="text-sm text-green-400">
@@ -364,7 +369,7 @@ export function TrendCharts({ leagueKey }: TrendChartsProps) {
               .map((cat) => (
                 <div
                   key={cat.statId}
-                  className="flex items-center justify-between p-2 bg-court-base rounded"
+                  className="flex items-center justify-between p-2 bg-court-base rounded-sm"
                 >
                   <span className="text-sm text-gray-100">{cat.abbr}</span>
                   <span className="text-sm text-red-400">

@@ -147,7 +147,7 @@ export default function CreateEventDialog({
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
-          <div className="fixed inset-0 bg-black bg-opacity-25" />
+          <div className="fixed inset-0 bg-black/25" />
         </Transition.Child>
 
         <div className="fixed inset-0 overflow-y-auto">
@@ -168,7 +168,7 @@ export default function CreateEventDialog({
                   </Dialog.Title>
                   <button
                     type="button"
-                    className="rounded-md text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="rounded-md text-gray-400 hover:text-gray-600 focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
                     onClick={handleClose}
                     disabled={submitting}
                   >
@@ -183,7 +183,7 @@ export default function CreateEventDialog({
                     <Combobox value={selectedGame} onChange={setSelectedGame}>
                       <div className="relative">
                         <Combobox.Input
-                          className="w-full h-11 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 pr-10 px-3 text-sm"
+                          className="w-full h-11 rounded-md border-gray-300 shadow-xs focus:border-indigo-500 focus:ring-indigo-500 pr-10 px-3 text-sm"
                           displayValue={(game: Game | null) => game?.name || ''}
                           onChange={(event) => setGameQuery(event.target.value)}
                           placeholder="Select a game..."
@@ -191,9 +191,14 @@ export default function CreateEventDialog({
                         <Combobox.Button className="absolute inset-y-0 right-0 flex items-center pr-3">
                           <UsersIcon className="h-5 w-5 text-gray-400" />
                         </Combobox.Button>
-                        <Combobox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+                        {/* `as`: Headless UI 2 renders options as <div> by default; 1.x rendered a list. */}
+                        <Combobox.Options
+                          as="ul"
+                          className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black/5 focus:outline-hidden"
+                        >
                           {filteredGames.map((game) => (
                             <Combobox.Option
+                              as="li"
                               key={game.id}
                               className={({ active }) =>
                                 clsx(
@@ -208,7 +213,7 @@ export default function CreateEventDialog({
                                   <img
                                     src={game.imageUrl}
                                     alt=""
-                                    className="h-8 w-8 rounded object-cover mr-3"
+                                    className="h-8 w-8 rounded-sm object-cover mr-3"
                                   />
                                 )}
                                 <div className="flex-1 min-w-0">
@@ -238,7 +243,7 @@ export default function CreateEventDialog({
                       id="title"
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
-                      className="w-full h-11 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-3 text-sm"
+                      className="w-full h-11 rounded-md border-gray-300 shadow-xs focus:border-indigo-500 focus:ring-indigo-500 px-3 text-sm"
                       placeholder={selectedGame ? `${selectedGame.name} Night` : 'Game Night'}
                     />
                   </div>
@@ -258,7 +263,7 @@ export default function CreateEventDialog({
                         value={dateTime}
                         onChange={(e) => setDateTime(e.target.value)}
                         min={minDateTime}
-                        className="w-full h-11 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 pl-10 pr-3 text-sm"
+                        className="w-full h-11 rounded-md border-gray-300 shadow-xs focus:border-indigo-500 focus:ring-indigo-500 pl-10 pr-3 text-sm"
                         required
                       />
                       <CalendarIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
@@ -279,7 +284,7 @@ export default function CreateEventDialog({
                         id="location"
                         value={location}
                         onChange={(e) => setLocation(e.target.value)}
-                        className="w-full h-11 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 pl-10 pr-3 text-sm"
+                        className="w-full h-11 rounded-md border-gray-300 shadow-xs focus:border-indigo-500 focus:ring-indigo-500 pl-10 pr-3 text-sm"
                         placeholder="Where will you play?"
                       />
                       <MapPinIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
@@ -299,7 +304,7 @@ export default function CreateEventDialog({
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
                       rows={3}
-                      className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2 text-sm resize-none"
+                      className="w-full rounded-md border-gray-300 shadow-xs focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2 text-sm resize-none"
                       placeholder="Add any details about the event..."
                     />
                   </div>
@@ -320,7 +325,7 @@ export default function CreateEventDialog({
                         onChange={(e) => setCommitmentDeadline(e.target.value)}
                         min={minDateTime}
                         max={dateTime}
-                        className="w-full h-11 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 pl-10 pr-3 text-sm"
+                        className="w-full h-11 rounded-md border-gray-300 shadow-xs focus:border-indigo-500 focus:ring-indigo-500 pl-10 pr-3 text-sm"
                       />
                       <ClockIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                     </div>
@@ -337,7 +342,7 @@ export default function CreateEventDialog({
                         id="isRecurring"
                         checked={isRecurring}
                         onChange={(e) => setIsRecurring(e.target.checked)}
-                        className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                        className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded-sm"
                       />
                       <label
                         htmlFor="isRecurring"
@@ -365,7 +370,7 @@ export default function CreateEventDialog({
                                   e.target.value as 'WEEKLY' | 'MONTHLY' | 'YEARLY'
                                 )
                               }
-                              className="w-full h-11 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-3 text-sm"
+                              className="w-full h-11 rounded-md border-gray-300 shadow-xs focus:border-indigo-500 focus:ring-indigo-500 px-3 text-sm"
                             >
                               <option value="WEEKLY">Weekly</option>
                               <option value="MONTHLY">Monthly</option>
@@ -390,7 +395,7 @@ export default function CreateEventDialog({
                                 onChange={(e) =>
                                   setRecurringInterval(parseInt(e.target.value) || 1)
                                 }
-                                className="w-20 h-11 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-3 text-sm"
+                                className="w-20 h-11 rounded-md border-gray-300 shadow-xs focus:border-indigo-500 focus:ring-indigo-500 px-3 text-sm"
                               />
                               <span className="ml-3 text-sm text-gray-600">
                                 {recurringFrequency === 'WEEKLY' &&
@@ -417,7 +422,7 @@ export default function CreateEventDialog({
                             value={recurringEndDate}
                             onChange={(e) => setRecurringEndDate(e.target.value)}
                             min={dateTime ? dateTime.split('T')[0] : ''}
-                            className="w-full h-11 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-3 text-sm"
+                            className="w-full h-11 rounded-md border-gray-300 shadow-xs focus:border-indigo-500 focus:ring-indigo-500 px-3 text-sm"
                           />
                           <p className="text-xs text-gray-500 mt-2">
                             Leave empty to create events for the next year. Maximum 52 occurrences.
@@ -436,7 +441,7 @@ export default function CreateEventDialog({
                   <div className="flex justify-end space-x-3 pt-6 border-t border-gray-200">
                     <button
                       type="button"
-                      className="px-5 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+                      className="px-5 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg shadow-xs hover:bg-gray-50 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
                       onClick={handleClose}
                       disabled={submitting}
                     >
@@ -444,7 +449,7 @@ export default function CreateEventDialog({
                     </button>
                     <button
                       type="submit"
-                      className="px-5 py-2.5 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-lg shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 transition-colors"
+                      className="px-5 py-2.5 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-lg shadow-xs hover:bg-indigo-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 transition-colors"
                       disabled={!selectedGame || !dateTime || submitting || eventLoading}
                     >
                       {submitting

@@ -337,7 +337,7 @@ tapeRouter.get('/api/league/:leagueId/tape', (req, res, next) => {
   handle(req, res).catch(next);
 });
 
-async function handle(req: express.Request, res: express.Response) {
+async function handle(req: express.Request<{ leagueId: string }>, res: express.Response) {
   const session = sessionOf(req);
   if (!session) {
     return res

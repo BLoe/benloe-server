@@ -218,7 +218,7 @@ export function EnhancedCategoryTable({ leagueKey }: EnhancedCategoryTableProps)
         <div className="flex gap-1 bg-court-base rounded-lg p-1" data-testid="view-toggle">
           <button
             onClick={() => setViewMode('values')}
-            className={`flex items-center gap-1 px-3 py-1.5 text-xs rounded transition-colors ${
+            className={`flex items-center gap-1 px-3 py-1.5 text-xs rounded-sm transition-colors ${
               viewMode === 'values'
                 ? 'bg-hawk-orange text-white'
                 : 'text-gray-400 hover:text-gray-200'
@@ -230,7 +230,7 @@ export function EnhancedCategoryTable({ leagueKey }: EnhancedCategoryTableProps)
           </button>
           <button
             onClick={() => setViewMode('zscores')}
-            className={`flex items-center gap-1 px-3 py-1.5 text-xs rounded transition-colors ${
+            className={`flex items-center gap-1 px-3 py-1.5 text-xs rounded-sm transition-colors ${
               viewMode === 'zscores'
                 ? 'bg-hawk-orange text-white'
                 : 'text-gray-400 hover:text-gray-200'
@@ -242,7 +242,7 @@ export function EnhancedCategoryTable({ leagueKey }: EnhancedCategoryTableProps)
           </button>
           <button
             onClick={() => setViewMode('percentiles')}
-            className={`flex items-center gap-1 px-3 py-1.5 text-xs rounded transition-colors ${
+            className={`flex items-center gap-1 px-3 py-1.5 text-xs rounded-sm transition-colors ${
               viewMode === 'percentiles'
                 ? 'bg-hawk-orange text-white'
                 : 'text-gray-400 hover:text-gray-200'
@@ -289,7 +289,7 @@ export function EnhancedCategoryTable({ leagueKey }: EnhancedCategoryTableProps)
                   <div className="flex items-center gap-2">
                     <span>{team.teamName}</span>
                     {team.isUser && (
-                      <span className="text-xs px-1.5 py-0.5 rounded bg-hawk-orange/20 text-hawk-orange">
+                      <span className="text-xs px-1.5 py-0.5 rounded-sm bg-hawk-orange/20 text-hawk-orange">
                         You
                       </span>
                     )}
@@ -311,7 +311,7 @@ export function EnhancedCategoryTable({ leagueKey }: EnhancedCategoryTableProps)
                       <>
                         <div className="text-xs text-gray-500">#{cat.rank}</div>
                         <span
-                          className={`text-xs px-1 py-0.5 rounded ${getClassificationColor(cat.classification)}`}
+                          className={`text-xs px-1 py-0.5 rounded-sm ${getClassificationColor(cat.classification)}`}
                         >
                           {cat.classification}
                         </span>
@@ -322,7 +322,7 @@ export function EnhancedCategoryTable({ leagueKey }: EnhancedCategoryTableProps)
                     )}
                     {viewMode === 'percentiles' && (
                       <span
-                        className={`text-xs px-1 py-0.5 rounded ${getClassificationColor(cat.classification)}`}
+                        className={`text-xs px-1 py-0.5 rounded-sm ${getClassificationColor(cat.classification)}`}
                       >
                         {cat.classification}
                       </span>
@@ -338,19 +338,19 @@ export function EnhancedCategoryTable({ leagueKey }: EnhancedCategoryTableProps)
       {/* Legend */}
       <div className="flex items-center justify-center gap-4 text-xs text-gray-500">
         <div className="flex items-center gap-1">
-          <div className="w-3 h-3 rounded bg-green-400/30"></div>
+          <div className="w-3 h-3 rounded-sm bg-green-400/30"></div>
           <span>Elite</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-3 h-3 rounded bg-teal-400/30"></div>
+          <div className="w-3 h-3 rounded-sm bg-teal-400/30"></div>
           <span>Strong</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-3 h-3 rounded bg-yellow-400/30"></div>
+          <div className="w-3 h-3 rounded-sm bg-yellow-400/30"></div>
           <span>Average</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-3 h-3 rounded bg-red-400/30"></div>
+          <div className="w-3 h-3 rounded-sm bg-red-400/30"></div>
           <span>Weak</span>
         </div>
       </div>

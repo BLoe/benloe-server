@@ -1,11 +1,10 @@
-import { Router, Request, Response } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { Router } from 'express';
+import { prisma } from '../db';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Get all workout templates for user
-router.get('/', async (req: Request, res: Response) => {
+router.get('/', async (req, res) => {
   try {
     const userId = req.user!.id;
 
@@ -27,7 +26,7 @@ router.get('/', async (req: Request, res: Response) => {
 });
 
 // Get workout for specific day
-router.get('/:dayOfWeek', async (req: Request, res: Response) => {
+router.get('/:dayOfWeek', async (req, res) => {
   try {
     const userId = req.user!.id;
     const dayOfWeek = parseInt(req.params.dayOfWeek);
@@ -56,7 +55,7 @@ router.get('/:dayOfWeek', async (req: Request, res: Response) => {
 });
 
 // Create or update workout for a day
-router.put('/:dayOfWeek', async (req: Request, res: Response) => {
+router.put('/:dayOfWeek', async (req, res) => {
   try {
     const userId = req.user!.id;
     const dayOfWeek = parseInt(req.params.dayOfWeek);
@@ -103,7 +102,7 @@ router.put('/:dayOfWeek', async (req: Request, res: Response) => {
 });
 
 // Delete workout template
-router.delete('/:dayOfWeek', async (req: Request, res: Response) => {
+router.delete('/:dayOfWeek', async (req, res) => {
   try {
     const userId = req.user!.id;
     const dayOfWeek = parseInt(req.params.dayOfWeek);
@@ -122,7 +121,7 @@ router.delete('/:dayOfWeek', async (req: Request, res: Response) => {
 });
 
 // Add exercise to workout
-router.post('/:dayOfWeek/exercises', async (req: Request, res: Response) => {
+router.post('/:dayOfWeek/exercises', async (req, res) => {
   try {
     const userId = req.user!.id;
     const dayOfWeek = parseInt(req.params.dayOfWeek);
@@ -170,7 +169,7 @@ router.post('/:dayOfWeek/exercises', async (req: Request, res: Response) => {
 });
 
 // Update exercise in workout
-router.put('/exercises/:id', async (req: Request, res: Response) => {
+router.put('/exercises/:id', async (req, res) => {
   try {
     const { id } = req.params;
     const { name, sets, reps, duration, notes, sortOrder } = req.body;
@@ -195,7 +194,7 @@ router.put('/exercises/:id', async (req: Request, res: Response) => {
 });
 
 // Delete exercise from workout
-router.delete('/exercises/:id', async (req: Request, res: Response) => {
+router.delete('/exercises/:id', async (req, res) => {
   try {
     const { id } = req.params;
 

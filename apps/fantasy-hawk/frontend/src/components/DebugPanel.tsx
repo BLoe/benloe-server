@@ -188,7 +188,7 @@ export function DebugPanel({ selectedLeague }: DebugPanelProps) {
           </button>
         </div>
 
-        <div className="text-xs text-gray-400 mb-4 font-mono bg-court-base p-2 rounded border border-white/10">
+        <div className="text-xs text-gray-400 mb-4 font-mono bg-court-base p-2 rounded-sm border border-white/10">
           League: {selectedLeague}
         </div>
 
@@ -210,7 +210,7 @@ export function DebugPanel({ selectedLeague }: DebugPanelProps) {
         )}
 
         {fixtureResult.status === 'success' && fixtureResult.files && (
-          <div className="mt-4 text-sm text-hawk-teal bg-hawk-teal/10 p-3 rounded border border-hawk-teal/20">
+          <div className="mt-4 text-sm text-hawk-teal bg-hawk-teal/10 p-3 rounded-sm border border-hawk-teal/20">
             <div className="font-medium mb-2">Files saved to /srv/benloe/apps/fantasy-hawk/api-dumps/</div>
             <div className="text-xs text-gray-400">
               Copy these to tests/fantasy-hawk/fixtures/raw/ to update test fixtures.
@@ -219,7 +219,7 @@ export function DebugPanel({ selectedLeague }: DebugPanelProps) {
         )}
 
         {fixtureResult.status === 'error' && (
-          <div className="mt-4 text-sm text-hawk-red bg-hawk-red/10 p-3 rounded border border-hawk-red/20">
+          <div className="mt-4 text-sm text-hawk-red bg-hawk-red/10 p-3 rounded-sm border border-hawk-red/20">
             {fixtureResult.message}
           </div>
         )}
@@ -242,13 +242,13 @@ export function DebugPanel({ selectedLeague }: DebugPanelProps) {
               <button
                 onClick={testYahooConnectivity}
                 disabled={yahooResult.status === 'loading'}
-                className="px-3 py-1.5 text-xs bg-hawk-indigo/20 hover:bg-hawk-indigo/30 text-hawk-indigo rounded border border-hawk-indigo/30 transition-colors disabled:opacity-50"
+                className="px-3 py-1.5 text-xs bg-hawk-indigo/20 hover:bg-hawk-indigo/30 text-hawk-indigo rounded-sm border border-hawk-indigo/30 transition-colors disabled:opacity-50"
               >
                 {yahooResult.status === 'loading' ? 'Testing...' : 'Test'}
               </button>
             </div>
             {yahooResult.status !== 'idle' && (
-              <div className={`text-sm p-2 rounded ${
+              <div className={`text-sm p-2 rounded-sm ${
                 yahooResult.status === 'success' ? 'bg-hawk-teal/10 text-hawk-teal border border-hawk-teal/20' :
                 yahooResult.status === 'error' ? 'bg-hawk-red/10 text-hawk-red border border-hawk-red/20' :
                 'bg-gray-500/10 text-gray-400'
@@ -269,13 +269,13 @@ export function DebugPanel({ selectedLeague }: DebugPanelProps) {
               <button
                 onClick={testBdlConnectivity}
                 disabled={bdlResult.status === 'loading'}
-                className="px-3 py-1.5 text-xs bg-hawk-teal/20 hover:bg-hawk-teal/30 text-hawk-teal rounded border border-hawk-teal/30 transition-colors disabled:opacity-50"
+                className="px-3 py-1.5 text-xs bg-hawk-teal/20 hover:bg-hawk-teal/30 text-hawk-teal rounded-sm border border-hawk-teal/30 transition-colors disabled:opacity-50"
               >
                 {bdlResult.status === 'loading' ? 'Testing...' : 'Test'}
               </button>
             </div>
             {bdlResult.status !== 'idle' && (
-              <div className={`text-sm p-2 rounded ${
+              <div className={`text-sm p-2 rounded-sm ${
                 bdlResult.status === 'success' ? 'bg-hawk-teal/10 text-hawk-teal border border-hawk-teal/20' :
                 bdlResult.status === 'error' ? 'bg-hawk-red/10 text-hawk-red border border-hawk-red/20' :
                 'bg-gray-500/10 text-gray-400'

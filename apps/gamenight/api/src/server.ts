@@ -1,5 +1,5 @@
 import dotenv from 'dotenv';
-dotenv.config();
+dotenv.config({ quiet: true });
 
 import express from 'express';
 import cors from 'cors';
@@ -95,7 +95,13 @@ app.use((err: Error, _req: express.Request, res: express.Response, next: express
   });
 });
 
-app.listen(Number(PORT), '127.0.0.1', () => {
+// Express 5 hands a failed listen (port in use, bad address) to this callback
+// instead of throwing. Rethrow so the process exits non-zero and PM2 sees the
+// failure, as it did under Express 4.
+app.listen(Number(PORT), '127.0.0.1', (error?: Error) => {
+  if (error) {
+    throw error;
+  }
   console.log(`🎲 Game Night API running on port ${PORT}`);
 });
 

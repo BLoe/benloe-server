@@ -111,7 +111,7 @@ function Shell({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
             <select
               value={league.leagueId}
               onChange={(e) => navigate(`/l/${e.target.value}`)}
-              className="w-full max-w-[26rem] appearance-none bg-transparent truncate pr-5 outline-none cursor-pointer"
+              className="w-full max-w-[26rem] appearance-none bg-transparent truncate pr-5 outline-hidden cursor-pointer"
               style={{ fontSize: 'var(--t-meta)', color: 'var(--graphite)' }}
             >
               {[...me.leagues]

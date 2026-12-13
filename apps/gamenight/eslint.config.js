@@ -8,7 +8,7 @@ import prettier from 'eslint-config-prettier';
 
 export default [
   {
-    ignores: ['dist', 'node_modules', 'build', 'coverage', 'api/dist'],
+    ignores: ['dist', 'node_modules', 'build', 'coverage', 'api/dist', 'api/src/generated'],
   },
   {
     files: ['**/*.{ts,tsx}'],

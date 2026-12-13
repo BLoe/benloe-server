@@ -114,17 +114,17 @@ export default function GameNightCalendar() {
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Game Night Calendar</h1>
           <p className="text-gray-600 mt-2">Schedule and join board game nights with friends</p>
         </div>
-        <div className="ml-4 flex-shrink-0 space-x-3">
+        <div className="ml-4 shrink-0 space-x-3">
           <button
             onClick={() => setIsCalendarExportOpen(true)}
-            className="inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            className="inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
           >
             <ArrowDownTrayIcon className="h-4 w-4 mr-2" />
             Export
           </button>
           <button
             onClick={handleScheduleGameNight}
-            className="inline-flex items-center px-3 py-2 sm:px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            className="inline-flex items-center px-3 py-2 sm:px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
           >
             Plan a Game Night
           </button>
@@ -135,7 +135,7 @@ export default function GameNightCalendar() {
       <MonthCarousel onMonthChange={handleMonthChange} onTodayClick={handleTodayClick} />
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-6">
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-sm mb-6">
           {error}
         </div>
       )}
@@ -147,7 +147,7 @@ export default function GameNightCalendar() {
       )}
 
       {/* Desktop Calendar Grid */}
-      <div className="hidden md:block bg-white rounded-lg shadow overflow-hidden">
+      <div className="hidden md:block bg-white rounded-lg shadow-sm overflow-hidden">
         <div className="grid grid-cols-7 gap-px bg-gray-200">
           {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
             <div
@@ -178,7 +178,7 @@ export default function GameNightCalendar() {
                 {dayEvents.map((event) => (
                   <div
                     key={event.id}
-                    className="mb-1 p-1 bg-indigo-100 rounded text-xs hover:bg-indigo-200 cursor-pointer transition-colors"
+                    className="mb-1 p-1 bg-indigo-100 rounded-sm text-xs hover:bg-indigo-200 cursor-pointer transition-colors"
                     onClick={() => alert(`Event details for: ${event.title}`)}
                   >
                     <div className="font-medium text-indigo-900 truncate">
@@ -198,7 +198,7 @@ export default function GameNightCalendar() {
       {/* Mobile Card List */}
       <div className="md:hidden space-y-4">
         {getEventsGroupedByDate().map(({ date, events }) => (
-          <div key={date.toISOString()} className="bg-white rounded-lg shadow overflow-hidden">
+          <div key={date.toISOString()} className="bg-white rounded-lg shadow-sm overflow-hidden">
             <div className="bg-gray-50 px-4 py-3 border-b border-gray-200">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-medium text-gray-900">{format(date, 'EEEE, MMM d')}</h3>
@@ -239,7 +239,7 @@ export default function GameNightCalendar() {
                           e.stopPropagation();
                           handleJoinEvent(event.id);
                         }}
-                        className="inline-flex items-center px-3 py-1 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                        className="inline-flex items-center px-3 py-1 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                       >
                         Join
                       </button>
@@ -261,7 +261,7 @@ export default function GameNightCalendar() {
         ))}
 
         {getEventsGroupedByDate().length === 0 && (
-          <div className="bg-white rounded-lg shadow p-8 text-center">
+          <div className="bg-white rounded-lg shadow-sm p-8 text-center">
             <CalendarDaysIcon className="mx-auto h-12 w-12 text-gray-400" />
             <h3 className="mt-2 text-sm font-medium text-gray-900">No events this month</h3>
             <p className="mt-1 text-sm text-gray-500">
@@ -270,7 +270,7 @@ export default function GameNightCalendar() {
             <div className="mt-6">
               <button
                 onClick={handleScheduleGameNight}
-                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
               >
                 Plan a Game Night
               </button>

@@ -57,8 +57,9 @@ import {
 
 // Secrets live in the tmpfs file benloe-secrets renders for THIS app — waker's own
 // set merged over 'shared' — not in this app's directory.
-loadEnv({ path: '/run/benloe-secrets/waker.env' });
-loadEnv();
+// `quiet`: dotenv 17+ otherwise announces each load on stdout.
+loadEnv({ path: '/run/benloe-secrets/waker.env', quiet: true });
+loadEnv({ quiet: true });
 
 const PORT = Number(process.env.PORT || 3012);
 
@@ -78,8 +79,11 @@ const LOGIN_POLICY = {
 const app = express();
 app.use(compression());
 
+// Generic over the route's params (as is requireSession below): a handler typed
+// with the default params would widen every `req.params.x` on the route to
+// @types/express 5's `string | string[]`, which is only true of a wildcard.
 const wrap =
-  (fn: express.RequestHandler): express.RequestHandler =>
+  <P,>(fn: express.RequestHandler<P>): express.RequestHandler<P> =>
   (req, res, next) =>
     Promise.resolve(fn(req, res, next)).catch(next);
 
@@ -87,17 +91,17 @@ const wrap =
  * Session — whose team are we waking up
  * ------------------------------------------------------------------ */
 
-const sessionOf = (req: express.Request): Session | null =>
+const sessionOf = (req: Pick<express.Request, 'headers'>): Session | null =>
   verifySession(readCookie(req.headers.cookie, COOKIE_NAME), SESSION_SECRET);
 
-const requireSession: express.RequestHandler = (req, res, next) => {
+function requireSession<P>(req: express.Request<P>, res: express.Response, next: express.NextFunction) {
   const session = sessionOf(req);
   if (!session) {
     return res.status(401).json({ error: 'Enter your Sleeper username to continue.', needsIdentity: true });
   }
   (req as any).session = session;
   next();
-};
+}
 
 async function resolveUser(username: string) {
   if (useFixtures()) return readFixture('user');
@@ -465,13 +469,21 @@ app.use(ledgerRouter);
  * ------------------------------------------------------------------ */
 
 app.use(express.static(DIST, { index: false, maxAge: '1h' }));
-app.get('*', wrap(async (_req, res) => res.sendFile(join(DIST, 'index.html'))));
+// Express 5 (path-to-regexp 8) has no bare `*`: a wildcard must be named.
+app.get('/{*path}', wrap(async (_req, res) => res.sendFile(join(DIST, 'index.html'))));
 
 app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error('[error]', err?.message ?? err);
   res.status(err?.status ?? 500).json({ error: err?.message ?? 'internal error' });
 });
 
-app.listen(PORT, '127.0.0.1', () => {
+app.listen(PORT, '127.0.0.1', (err?: Error) => {
+  // Express 5 hands a listen failure (EADDRINUSE, EACCES) to this callback
+  // instead of crashing the process as Express 4 did. Exit non-zero so pm2
+  // records a failed start rather than a log line that says "listening".
+  if (err) {
+    console.error(`waker failed to listen on 127.0.0.1:${PORT}: ${err.message}`);
+    process.exit(1);
+  }
   console.log(`waker listening on 127.0.0.1:${PORT} (source=${sourceName()})`);
 });

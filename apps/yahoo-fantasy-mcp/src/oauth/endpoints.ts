@@ -54,9 +54,12 @@ router.get('/.well-known/oauth-protected-resource', (req: Request, res: Response
  * RFC 7591
  */
 router.post('/register', (req: Request, res: Response) => {
-  console.log('DCR request:', JSON.stringify(req.body, null, 2));
+  // Express 5 leaves req.body undefined when the request carried no parsable
+  // body (Express 4 gave {}); keep answering those with the 400 below.
+  const body = req.body ?? {};
+  console.log('DCR request:', JSON.stringify(body, null, 2));
 
-  const result = registerClient(req.body);
+  const result = registerClient(body);
 
   if (isDcrError(result)) {
     return res.status(400).json(result);
@@ -284,8 +287,9 @@ router.get('/yahoo/callback', async (req: Request, res: Response) => {
  * Exchange authorization code for tokens, or refresh tokens
  */
 router.post('/token', async (req: Request, res: Response) => {
+  // req.body is undefined in Express 5 for a request with no parsable body.
   const { grant_type, code, code_verifier, redirect_uri, client_id, client_secret, refresh_token } =
-    req.body;
+    req.body ?? {};
 
   console.log('Token request:', {
     grant_type,

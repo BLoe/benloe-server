@@ -88,7 +88,7 @@ export function CalendarView({
             <button
               onClick={handlePrev}
               disabled={!canGoPrev}
-              className={`p-1 rounded ${
+              className={`p-1 rounded-sm ${
                 canGoPrev
                   ? 'text-gray-300 hover:bg-court-surface'
                   : 'text-gray-600 cursor-not-allowed'
@@ -102,7 +102,7 @@ export function CalendarView({
             <button
               onClick={handleNext}
               disabled={!canGoNext}
-              className={`p-1 rounded ${
+              className={`p-1 rounded-sm ${
                 canGoNext
                   ? 'text-gray-300 hover:bg-court-surface'
                   : 'text-gray-600 cursor-not-allowed'
@@ -116,19 +116,19 @@ export function CalendarView({
         {/* Legend */}
         <div className="flex items-center gap-4 mb-4 text-xs text-gray-400">
           <span className="flex items-center gap-1">
-            <span className="w-3 h-3 rounded bg-gray-700"></span>
+            <span className="w-3 h-3 rounded-sm bg-gray-700"></span>
             0 games
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-3 h-3 rounded bg-blue-600/50"></span>
+            <span className="w-3 h-3 rounded-sm bg-blue-600/50"></span>
             1-2 games
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-3 h-3 rounded bg-yellow-500/50"></span>
+            <span className="w-3 h-3 rounded-sm bg-yellow-500/50"></span>
             3 games
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-3 h-3 rounded bg-hawk-orange/50"></span>
+            <span className="w-3 h-3 rounded-sm bg-hawk-orange/50"></span>
             4+ games
           </span>
           <span className="flex items-center gap-1 ml-4">
@@ -197,7 +197,7 @@ export function CalendarView({
                           data-testid={`schedule-heatmap-cell-${teamAbbr}-${week.weekNumber}`}
                         >
                           <span
-                            className={`inline-block w-8 h-8 leading-8 rounded ${getGameColor(games)} text-gray-100 font-medium`}
+                            className={`inline-block w-8 h-8 leading-8 rounded-sm ${getGameColor(games)} text-gray-100 font-medium`}
                           >
                             {games}
                           </span>
@@ -283,7 +283,7 @@ export function CalendarView({
                 return (
                   <div
                     key={team}
-                    className={`text-center p-2 rounded ${
+                    className={`text-center p-2 rounded-sm ${
                       isRosterTeam
                         ? 'bg-hawk-teal/20 border border-hawk-teal/30'
                         : 'bg-court-base'

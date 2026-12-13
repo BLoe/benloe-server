@@ -72,7 +72,7 @@ export default function SignIn({
               placeholder="username"
               aria-describedby={error ? 'signin-error' : 'signin-hint'}
               aria-invalid={!!error}
-              className="flex-1 min-w-0 bg-raised border border-line rounded-[3px] px-3 py-2 text-[14px] placeholder:text-dim focus:border-line2 outline-none"
+              className="flex-1 min-w-0 bg-raised border border-line rounded-[3px] px-3 py-2 text-[14px] placeholder:text-dim focus:border-line2 outline-hidden"
             />
             <button
               type="submit"
