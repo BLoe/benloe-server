@@ -101,8 +101,12 @@ export class AuthService {
       email: user.email,
       role: user.role as UserRole,
     };
+    // jwtid makes every token distinct. Without it two sign-ins for one user
+    // in the same second produced byte-identical JWTs (iat has one-second
+    // resolution) and the second session insert failed on the unique token.
     const jwtToken = jwt.sign(jwtPayload, this.jwtSecret, {
       expiresIn: this.jwtExpiresIn,
+      jwtid: crypto.randomUUID(),
     } as jwt.SignOptions);
     await prisma.session.create({
       data: {
