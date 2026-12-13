@@ -73,13 +73,13 @@
             $('list').innerHTML = agents.map((a) => `
                 <div class="flex items-center justify-between py-4 gap-4">
                     <div class="min-w-0">
-                        <div class="font-semibold text-gray-800 mono">${a.name}
+                        <div class="font-semibold text-gray-800 mono">${escapeHtml(a.name)}
                             <span class="text-xs font-normal ml-2 px-2 py-0.5 rounded-full ${a.active ? 'pill-active' : 'pill-revoked'}">${a.active ? 'active' : 'revoked'}</span>
                         </div>
-                        <div class="text-sm text-gray-500 mono">…${a.keyHint}${a.label ? ' · ' + escapeHtml(a.label) : ''}</div>
+                        <div class="text-sm text-gray-500 mono">…${escapeHtml(a.keyHint)}${a.label ? ' · ' + escapeHtml(a.label) : ''}</div>
                         <div class="text-xs text-gray-400">last used ${fmt(a.lastUsedAt)} · created ${fmt(a.createdAt)}</div>
                     </div>
-                    ${a.active ? `<button data-name="${a.name}" class="revoke danger text-sm font-semibold text-red-600 border border-red-200 hover:bg-red-50 rounded-lg px-4 py-2 whitespace-nowrap">Revoke</button>` : ''}
+                    ${a.active ? `<button data-name="${escapeHtml(a.name)}" class="revoke danger text-sm font-semibold text-red-600 border border-red-200 hover:bg-red-50 rounded-lg px-4 py-2 whitespace-nowrap">Revoke</button>` : ''}
                 </div>`).join('');
             document.querySelectorAll('.revoke').forEach((b) => b.addEventListener('click', () => revoke(b.dataset.name)));
         }

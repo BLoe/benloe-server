@@ -52,7 +52,7 @@
         const form = document.getElementById('loginForm');
         const submitBtn = document.getElementById('submitBtn');
         const message = document.getElementById('message');
-        const redirectUrl = '<%= redirectUrl || "" %>';
+        const redirectUrl = <%- scriptJson(safeRedirect(redirectUrl, '')) %>;
         
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
