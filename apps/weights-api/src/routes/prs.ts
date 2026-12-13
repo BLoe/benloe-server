@@ -42,7 +42,7 @@ router.get('/history', authenticate, async (req, res) => {
     const history = await prisma.pRHistory.findMany({
       where: { userId: req.user!.id },
       orderBy: { createdAt: 'desc' },
-      take: 50,
+      take: 2000,
     });
 
     res.json({ history });
