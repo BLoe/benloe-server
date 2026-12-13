@@ -93,7 +93,7 @@ export function DropsPanel({ leagueKey }: DropsPanelProps) {
             >
               <div className="flex items-center gap-3">
                 {/* Player Image */}
-                <div className="flex-shrink-0">
+                <div className="shrink-0">
                   {drop.player.imageUrl ? (
                     <img
                       src={drop.player.imageUrl}
@@ -141,7 +141,7 @@ export function DropsPanel({ leagueKey }: DropsPanelProps) {
                   {drop.weakCategories.slice(0, 4).map((cat) => (
                     <span
                       key={cat}
-                      className="text-xs px-2 py-0.5 rounded bg-red-500/10 text-red-400"
+                      className="text-xs px-2 py-0.5 rounded-sm bg-red-500/10 text-red-400"
                     >
                       Weak: {cat}
                     </span>

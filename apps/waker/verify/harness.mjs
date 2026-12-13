@@ -102,11 +102,20 @@ export async function launchBrowser() {
  */
 export async function signIn(page, base) {
   await page.goto(base, { waitUntil: 'domcontentloaded' });
+  // The app shows "Opening" until /api/session answers, so the form is not in
+  // the DOM at domcontentloaded. Wait for whichever of the two it becomes;
+  // checking for the form at once skipped the sign-in whenever the box was slow.
+  await page.waitForSelector('#username, nav[aria-label="Horizons"]', { timeout: 30_000 });
   if (await page.$('#username')) {
     await page.fill('#username', 'BenLoe');
     await page.click('button[type=submit]');
   }
   await page.waitForSelector('nav[aria-label="Horizons"]', { timeout: 30_000 });
+  // Let the landing page's own fetches finish. Callers navigate straight after
+  // this returns, and a goto() that cuts off the cold /feed request is reported
+  // by watch() as a failed request (net::ERR_ABORTED) — which it should be
+  // anywhere else, so the wait goes here rather than an exemption there.
+  await page.waitForLoadState('networkidle', { timeout: 30_000 });
   // The app redirects to its preferred league; read where it landed rather
   // than hard-coding an id that a fixture recapture would invalidate.
   return page.evaluate(() => location.pathname.split('/')[2]);

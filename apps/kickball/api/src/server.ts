@@ -9,7 +9,8 @@ import { requireManager } from './middleware/auth';
 import { publicRoutes } from './routes/public';
 import { adminRoutes } from './routes/admin';
 
-dotenv.config({ path: '/run/benloe-secrets/kickball.env' });
+// dotenv 17+ announces itself on stdout unless told not to.
+dotenv.config({ path: '/run/benloe-secrets/kickball.env', quiet: true });
 
 const PORT = Number(process.env.PORT || 3009);
 const DB_PATH = process.env.KICKBALL_DB || '/srv/benloe/data/kickball.db';
@@ -44,7 +45,11 @@ app.use((error: Error, _req: express.Request, res: express.Response, _next: expr
   res.status(500).json({ error: 'Something went wrong on our end.' });
 });
 
-const server = app.listen(PORT, '127.0.0.1', () => {
+// Express 5 hands a failed bind (port in use) to this callback instead of
+// letting the 'error' event crash the process, so the failure has to be raised
+// here or the service would report "listening" and exit quietly.
+const server = app.listen(PORT, '127.0.0.1', (error?: Error) => {
+  if (error) throw error;
   console.log(`kickball-api listening on 127.0.0.1:${PORT}`);
 });
 

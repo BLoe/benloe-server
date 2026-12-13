@@ -744,7 +744,7 @@ router.get('/debug/dump-raw', authenticate, async (req: Request, res: Response) 
 /**
  * Debug endpoint to dump any endpoint response to a file for analysis (legacy)
  */
-router.get('/debug/dump/:type/:league_key', authenticate, async (req: Request, res: Response) => {
+router.get('/debug/dump/:type/:league_key', authenticate, async (req: Request<{ type: string; league_key: string }>, res: Response) => {
   try {
     const user = req.user!;
     const { type, league_key } = req.params;
@@ -788,7 +788,7 @@ router.get('/debug/dump/:type/:league_key', authenticate, async (req: Request, r
 /**
  * Legacy: Debug endpoint to dump settings (keeping for backwards compat)
  */
-router.get('/debug/dump-settings/:league_key', authenticate, async (req: Request, res: Response) => {
+router.get('/debug/dump-settings/:league_key', authenticate, async (req: Request<{ league_key: string }>, res: Response) => {
   try {
     const user = req.user!;
     const { league_key } = req.params;
@@ -862,7 +862,7 @@ router.post('/leagues/:league_key/analyze', authenticate, async (req: Request, r
   try {
     const user = req.user!;
     const { league_key } = req.params;
-    const { analysisType = 'matchup' } = req.body;
+    const { analysisType = 'matchup' } = req.body ?? {};
 
     // Fetch relevant Yahoo data based on analysis type
     const [standingsData, scoreboardData, leagueData] = await Promise.all([
@@ -1024,7 +1024,7 @@ router.post('/leagues/:league_key/chat', authenticate, async (req: Request, res:
   try {
     const user = req.user!;
     const { league_key } = req.params;
-    const { messages = [], model = 'claude-3-5-haiku-20241022' } = req.body;
+    const { messages = [], model = 'claude-3-5-haiku-20241022' } = req.body ?? {};
 
     // Rate limiting check
     const now = Date.now();
@@ -2048,7 +2048,7 @@ router.post('/leagues/:league_key/trade/analyze', authenticate, async (req: Requ
   try {
     const user = req.user!;
     const { league_key } = req.params;
-    const { playersToGive = [], playersToReceive = [], partnerTeamKey } = req.body;
+    const { playersToGive = [], playersToReceive = [], partnerTeamKey } = req.body ?? {};
 
     if (!playersToGive.length && !playersToReceive.length) {
       return res.status(400).json({ error: 'At least one player must be included in the trade' });
@@ -2601,7 +2601,7 @@ router.get('/schedule/season', authenticate, async (req: Request, res: Response)
  * Get schedule for a specific NBA team
  * Includes all games and games per week breakdown
  */
-router.get('/schedule/team/:teamAbbr', authenticate, async (req: Request, res: Response) => {
+router.get('/schedule/team/:teamAbbr', authenticate, async (req: Request<{ teamAbbr: string }>, res: Response) => {
   try {
     const { teamAbbr } = req.params;
     const seasonParam = req.query.season as string | undefined;
@@ -3365,7 +3365,7 @@ router.post('/leagues/:league_key/players/compare', authenticate, async (req: Re
   try {
     const user = req.user!;
     const { league_key } = req.params;
-    const { playerKeys } = req.body;
+    const { playerKeys } = req.body ?? {};
 
     // Validate input
     if (!Array.isArray(playerKeys) || playerKeys.length < 2 || playerKeys.length > 4) {

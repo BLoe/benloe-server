@@ -5,9 +5,11 @@ generator client {
   provider = "prisma-client-js"
 }
 
+// Prisma 7: the connection URL no longer lives here. The running service
+// passes it to PrismaClient through the better-sqlite3 adapter (src/services/db.ts);
+// the CLI (db push, migrate, studio) reads it from prisma.config.ts.
 datasource db {
   provider = "sqlite"
-  url      = env("DATABASE_URL")
 }
 
 model User {

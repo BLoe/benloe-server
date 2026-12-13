@@ -276,7 +276,7 @@ export function CandidatesTable({
           <button
             onClick={() => setPage(p => Math.max(0, p - 1))}
             disabled={page === 0}
-            className="px-3 py-1 text-sm rounded bg-court-surface hover:bg-court-surface/80 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-3 py-1 text-sm rounded-sm bg-court-surface hover:bg-court-surface/80 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Previous
           </button>
@@ -286,7 +286,7 @@ export function CandidatesTable({
           <button
             onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
             disabled={page >= totalPages - 1}
-            className="px-3 py-1 text-sm rounded bg-court-surface hover:bg-court-surface/80 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-3 py-1 text-sm rounded-sm bg-court-surface hover:bg-court-surface/80 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Next
           </button>
@@ -300,16 +300,16 @@ export function CandidatesTable({
 export function CandidatesTableSkeleton() {
   return (
     <div className="animate-pulse space-y-3" data-testid="candidates-loading">
-      <div className="h-8 bg-gray-700 rounded w-32"></div>
+      <div className="h-8 bg-gray-700 rounded-sm w-32"></div>
       <div className="space-y-2">
         {Array.from({ length: 10 }).map((_, i) => (
           <div key={i} className="flex gap-2">
-            <div className="h-6 bg-gray-700 rounded flex-1"></div>
-            <div className="h-6 bg-gray-700 rounded w-12"></div>
-            <div className="h-6 bg-gray-700 rounded w-10"></div>
-            <div className="h-6 bg-gray-700 rounded w-8"></div>
-            <div className="h-6 bg-gray-700 rounded w-24"></div>
-            <div className="h-6 bg-gray-700 rounded w-12"></div>
+            <div className="h-6 bg-gray-700 rounded-sm flex-1"></div>
+            <div className="h-6 bg-gray-700 rounded-sm w-12"></div>
+            <div className="h-6 bg-gray-700 rounded-sm w-10"></div>
+            <div className="h-6 bg-gray-700 rounded-sm w-8"></div>
+            <div className="h-6 bg-gray-700 rounded-sm w-24"></div>
+            <div className="h-6 bg-gray-700 rounded-sm w-12"></div>
           </div>
         ))}
       </div>

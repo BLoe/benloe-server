@@ -182,7 +182,7 @@ export function TradeBuilder({ leagueKey, onAnalyze, isAnalyzing }: TradeBuilder
                 {playersToGive.map(player => (
                   <div
                     key={player.playerKey}
-                    className="flex items-center justify-between bg-red-900/20 rounded px-3 py-2 border border-red-800/30"
+                    className="flex items-center justify-between bg-red-900/20 rounded-sm px-3 py-2 border border-red-800/30"
                     data-testid={`trade-player-give-${player.playerKey}`}
                   >
                     <div className="flex items-center gap-2">
@@ -207,7 +207,7 @@ export function TradeBuilder({ leagueKey, onAnalyze, isAnalyzing }: TradeBuilder
                 {playersToReceive.map(player => (
                   <div
                     key={player.playerKey}
-                    className="flex items-center justify-between bg-green-900/20 rounded px-3 py-2 border border-green-800/30"
+                    className="flex items-center justify-between bg-green-900/20 rounded-sm px-3 py-2 border border-green-800/30"
                     data-testid={`trade-player-receive-${player.playerKey}`}
                   >
                     <div className="flex items-center gap-2">

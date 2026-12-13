@@ -243,7 +243,7 @@ function TopBar({ bundle, me }: { bundle: LeagueBundle | null; me: Me }) {
             aria-label="Choose a league"
             value={leagueId}
             onChange={(e) => navigate(`/l/${e.target.value}`)}
-            className="w-full appearance-none bg-transparent text-ink font-display font-bold uppercase truncate pr-5 outline-none"
+            className="w-full appearance-none bg-transparent text-ink font-display font-bold uppercase truncate pr-5 outline-hidden"
             style={{ fontSize: 'var(--t-h1)', letterSpacing: '.01em' }}
           >
             {me.leagues.map((l) => (

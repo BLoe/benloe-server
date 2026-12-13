@@ -448,8 +448,7 @@ export interface RecurringPattern {
 export const recurringPatternService = {
   getByEventId: (eventId: string) => {
     return db.prepare('SELECT * FROM recurring_patterns WHERE eventId = ?').get(eventId) as
-      | RecurringPattern
-      | undefined;
+      RecurringPattern | undefined;
   },
 
   create: (data: Omit<RecurringPattern, 'id' | 'createdAt'>) => {

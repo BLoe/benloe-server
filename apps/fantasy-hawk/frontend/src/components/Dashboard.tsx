@@ -307,7 +307,7 @@ export function Dashboard({ selectedLeague }: DashboardProps) {
                 <div className="flex gap-1 bg-court-base rounded-lg p-1" data-testid="category-view-toggle">
                   <button
                     onClick={() => setCategoryView('profile')}
-                    className={`px-3 py-1.5 text-xs rounded transition-colors ${
+                    className={`px-3 py-1.5 text-xs rounded-sm transition-colors ${
                       categoryView === 'profile'
                         ? 'bg-hawk-orange text-white'
                         : 'text-gray-400 hover:text-gray-200'
@@ -318,7 +318,7 @@ export function Dashboard({ selectedLeague }: DashboardProps) {
                   </button>
                   <button
                     onClick={() => setCategoryView('enhanced')}
-                    className={`px-3 py-1.5 text-xs rounded transition-colors ${
+                    className={`px-3 py-1.5 text-xs rounded-sm transition-colors ${
                       categoryView === 'enhanced'
                         ? 'bg-hawk-orange text-white'
                         : 'text-gray-400 hover:text-gray-200'
@@ -329,7 +329,7 @@ export function Dashboard({ selectedLeague }: DashboardProps) {
                   </button>
                   <button
                     onClick={() => setCategoryView('trends')}
-                    className={`px-3 py-1.5 text-xs rounded transition-colors ${
+                    className={`px-3 py-1.5 text-xs rounded-sm transition-colors ${
                       categoryView === 'trends'
                         ? 'bg-hawk-orange text-white'
                         : 'text-gray-400 hover:text-gray-200'
@@ -340,7 +340,7 @@ export function Dashboard({ selectedLeague }: DashboardProps) {
                   </button>
                   <button
                     onClick={() => setCategoryView('raw')}
-                    className={`px-3 py-1.5 text-xs rounded transition-colors ${
+                    className={`px-3 py-1.5 text-xs rounded-sm transition-colors ${
                       categoryView === 'raw'
                         ? 'bg-hawk-orange text-white'
                         : 'text-gray-400 hover:text-gray-200'

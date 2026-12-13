@@ -352,7 +352,7 @@ function Composer({
           rows={1}
           placeholder="Message the league"
           aria-label="Message the league"
-          className="flex-1 resize-none bg-raised border border-line rounded-[3px] px-3 py-2 text-[13.5px] placeholder:text-dim focus:border-line2 outline-none"
+          className="flex-1 resize-none bg-raised border border-line rounded-[3px] px-3 py-2 text-[13.5px] placeholder:text-dim focus:border-line2 outline-hidden"
           style={{ minHeight: 38, maxHeight: 140 }}
         />
         <button
@@ -442,7 +442,7 @@ function ConnectSleeper({ onConnected }: { onConnected: () => void }) {
               autoComplete="username"
               autoCapitalize="off"
               spellCheck={false}
-              className="w-full bg-raised border border-line rounded-[3px] px-3 py-2 placeholder:text-dim focus:border-line2 outline-none"
+              className="w-full bg-raised border border-line rounded-[3px] px-3 py-2 placeholder:text-dim focus:border-line2 outline-hidden"
               style={{ fontSize: 'var(--t-body)' }}
             />
           </div>
@@ -457,7 +457,7 @@ function ConnectSleeper({ onConnected }: { onConnected: () => void }) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"
-              className="w-full bg-raised border border-line rounded-[3px] px-3 py-2 placeholder:text-dim focus:border-line2 outline-none"
+              className="w-full bg-raised border border-line rounded-[3px] px-3 py-2 placeholder:text-dim focus:border-line2 outline-hidden"
               style={{ fontSize: 'var(--t-body)' }}
             />
           </div>

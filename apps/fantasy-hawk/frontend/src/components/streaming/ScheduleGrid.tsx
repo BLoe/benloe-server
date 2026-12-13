@@ -124,7 +124,7 @@ export function ScheduleGrid({
                 <button
                   key={team}
                   onClick={() => onTeamClick?.(team)}
-                  className={`text-xs px-1.5 py-0.5 rounded transition-colors ${
+                  className={`text-xs px-1.5 py-0.5 rounded-sm transition-colors ${
                     selectedTeam === team
                       ? 'bg-hawk-orange text-white'
                       : 'bg-court-base hover:bg-court-surface text-gray-300 hover:text-white'
@@ -145,15 +145,15 @@ export function ScheduleGrid({
       {/* Legend */}
       <div className="flex items-center justify-center gap-4 text-xs text-gray-500 pt-2 border-t border-gray-800">
         <div className="flex items-center gap-1">
-          <div className="w-3 h-3 rounded bg-court-elevated"></div>
+          <div className="w-3 h-3 rounded-sm bg-court-elevated"></div>
           <span>Light (0-4)</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-3 h-3 rounded bg-court-surface"></div>
+          <div className="w-3 h-3 rounded-sm bg-court-surface"></div>
           <span>Medium (5-8)</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-3 h-3 rounded bg-hawk-teal/20 border border-hawk-teal/30"></div>
+          <div className="w-3 h-3 rounded-sm bg-hawk-teal/20 border border-hawk-teal/30"></div>
           <span>Heavy (9+)</span>
         </div>
       </div>
@@ -168,12 +168,12 @@ export function ScheduleGridSkeleton() {
       <div className="grid grid-cols-7 gap-1">
         {Array.from({ length: 7 }).map((_, i) => (
           <div key={i} className="bg-court-surface rounded-lg p-2 h-32">
-            <div className="h-4 bg-gray-700 rounded w-12 mx-auto mb-2"></div>
-            <div className="h-6 bg-gray-700 rounded w-8 mx-auto mb-2"></div>
-            <div className="h-3 bg-gray-700 rounded w-16 mx-auto mb-3"></div>
+            <div className="h-4 bg-gray-700 rounded-sm w-12 mx-auto mb-2"></div>
+            <div className="h-6 bg-gray-700 rounded-sm w-8 mx-auto mb-2"></div>
+            <div className="h-3 bg-gray-700 rounded-sm w-16 mx-auto mb-3"></div>
             <div className="flex flex-wrap gap-1 justify-center">
               {Array.from({ length: 4 }).map((_, j) => (
-                <div key={j} className="h-4 w-8 bg-gray-700 rounded"></div>
+                <div key={j} className="h-4 w-8 bg-gray-700 rounded-sm"></div>
               ))}
             </div>
           </div>

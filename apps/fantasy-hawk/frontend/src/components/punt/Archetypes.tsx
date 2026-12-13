@@ -229,7 +229,7 @@ function ArchetypeDetailCard({
         </div>
         <div className="flex items-center gap-3">
           <div
-            className={`px-2 py-1 rounded text-sm font-semibold ${getScoreColor(archetype.matchScore)}`}
+            className={`px-2 py-1 rounded-sm text-sm font-semibold ${getScoreColor(archetype.matchScore)}`}
           >
             {archetype.matchScore}%
           </div>
@@ -257,7 +257,7 @@ function ArchetypeDetailCard({
                 {archetype.puntCategories.map(cat => (
                   <span
                     key={cat}
-                    className="px-2 py-1 bg-red-500/20 text-red-400 rounded text-sm"
+                    className="px-2 py-1 bg-red-500/20 text-red-400 rounded-sm text-sm"
                   >
                     {cat}
                   </span>
@@ -272,7 +272,7 @@ function ArchetypeDetailCard({
                 {archetype.strengthCategories.map(cat => (
                   <span
                     key={cat}
-                    className="px-2 py-1 bg-green-500/20 text-green-400 rounded text-sm"
+                    className="px-2 py-1 bg-green-500/20 text-green-400 rounded-sm text-sm"
                   >
                     {cat}
                   </span>

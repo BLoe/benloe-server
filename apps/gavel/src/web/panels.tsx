@@ -10,7 +10,7 @@
  * Read-in-a-glance is the governing constraint: this is on a second monitor
  * while the draft happens on the first.
  */
-import { useState } from 'react';
+import { useState, type JSX } from 'react';
 import type { Position } from '../lib/league.js';
 import type { PlayerValue } from '../lib/valuation.js';
 import { adjustedValue, scarcity, type DraftState } from '../lib/draft.js';

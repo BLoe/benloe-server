@@ -77,7 +77,7 @@ src/server/
   loginPolicy.ts    the twelve-manager allow-list
   tokenStore.ts     AES-256-GCM store — present but UNUSED (no write path yet)
 
-src/web/            React 18 + Vite + Tailwind. Tokens in index.css, not Tailwind config.
+src/web/            React 19 + Vite + Tailwind 4. Tokens in index.css (:root), mapped to Tailwind names by @theme there.
   App.tsx           shell, thumb-index nav, league switcher, routing
   index.css         THE design system. All colour/type tokens live here.
   components.tsx    Sheet, Pos, Loading, ErrorNote, Empty
@@ -111,7 +111,7 @@ Every one of these has already cost real time here.
   secret reads as `undefined` and every session check fails open. **Read env per
   request** inside route modules. `index.ts` itself is fine because it calls
   `loadEnv` before its own use.
-- **Feature routers must be mounted above the `app.get('*')` SPA fallback**,
+- **Feature routers must be mounted above the `app.get('/{*path}')` SPA fallback**,
   or the fallback swallows the request.
 - **Secrets live in `/run/benloe-secrets/waker.env`**, the tmpfs file benloe-secrets
   renders for this app — its own set merged over `shared` — not this app's

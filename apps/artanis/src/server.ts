@@ -1,10 +1,12 @@
+// Must stay the first import: it loads .env before ./services/db (pulled in by
+// the routes below) reads DATABASE_URL at import time.
+import './env';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import cookieParser from 'cookie-parser';
 import path from 'path';
-import dotenv from 'dotenv';
 
 import { authRoutes } from './routes/auth';
 import { userRoutes } from './routes/user';
@@ -14,13 +16,14 @@ import { claudeRouter } from './routes/claude';
 import { authenticate } from './middleware/auth';
 import { authService } from './services/auth';
 
-dotenv.config();
-
 const app = express();
 const PORT = process.env.PORT || 3002;
 
-// Trust proxy for proper IP forwarding behind Caddy
-app.set('trust proxy', true);
+// Trust X-Forwarded-* only from the reverse proxy on this host (Caddy reaches
+// us over loopback; we listen on 127.0.0.1 only). `true` trusted every hop,
+// which makes req.ip the left-most X-Forwarded-For entry — whatever the
+// client typed — and express-rate-limit refuses to key on that.
+app.set('trust proxy', 'loopback');
 
 // Security middleware
 app.use(
@@ -39,19 +42,22 @@ app.use(
 // Rate limiting - only protect sensitive auth endpoints, not token validation
 const authLimiter = rateLimit({
   windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS || '900000'), // 15 minutes
-  max: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS || '20'), // 20 login attempts per 15 minutes
+  limit: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS || '20'), // 20 login attempts per 15 minutes
   message:
     'Too many authentication attempts from this IP, please try again later.',
   standardHeaders: true,
   legacyHeaders: false,
 });
 
-// Only apply rate limiting to actual authentication endpoints
-app.use('/api/auth/login', authLimiter);
-app.use('/api/auth/register', authLimiter);
-app.use('/api/auth/forgot-password', authLimiter);
-app.use('/api/auth/reset-password', authLimiter);
-// Leave token validation (/api/auth/me) and other endpoints unrestricted
+// Rate-limit the endpoints a stranger can hit to make the service do work:
+// requesting a magic link (sends mail) and redeeming one (token guessing).
+// The limiter used to be mounted on /login, /register, /forgot-password and
+// /reset-password, none of which exist, so it limited nothing.
+// /api/auth/agent-login is left out on purpose: the agents on this box sign in
+// through it from one address, and a shared per-IP budget would lock them out.
+// Token validation (/api/auth/me) stays unrestricted.
+app.use('/api/auth/magic-link', authLimiter);
+app.use('/api/auth/verify', authLimiter);
 
 // CORS configuration
 app.use(
@@ -79,6 +85,16 @@ app.use(
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+
+// Express 5 leaves req.body undefined when no parser handled the request
+// (Express 4 gave {}). Keep the old shape so a bodiless POST still reaches the
+// route's own validation instead of failing on the body itself.
+app.use((req, _res, next) => {
+  if (req.body === undefined) {
+    req.body = {};
+  }
+  next();
+});
 
 // Static files
 app.use(express.static(path.join(__dirname, '../public')));
@@ -166,7 +182,13 @@ app.use(
   }
 );
 
-app.listen(Number(PORT), '127.0.0.1', () => {
+// Express 5 hands a listen failure (port in use, …) to this callback instead
+// of letting the 'error' event crash the process. Exit so PM2 sees it.
+app.listen(Number(PORT), '127.0.0.1', (error?: Error) => {
+  if (error) {
+    console.error('Failed to start Artanis Auth Server:', error);
+    process.exit(1);
+  }
   console.log(`🔐 Artanis Auth Server running on port ${PORT}`);
 });
 

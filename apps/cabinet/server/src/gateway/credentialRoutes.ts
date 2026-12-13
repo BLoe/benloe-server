@@ -145,7 +145,7 @@ export function registerCredentialRoutes(app: Express, deps: CredentialRouteDeps
    * complete delete, and being able to revoke a credential while the key is
    * unavailable is a feature, not an oversight.
    */
-  app.delete('/api/credentials/:name', (req: Request, res: Response) => {
+  app.delete('/api/credentials/:name', (req: Request<{ name: string }>, res: Response) => {
     const name = req.params.name ?? '';
     // A machine-managed name that a LIVE item still points at must not be
     // deletable here. Dropping it doesn't fail now — it fails at the next sync,

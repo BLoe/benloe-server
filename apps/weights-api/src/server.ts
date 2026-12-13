@@ -1,15 +1,15 @@
+// Must stay the first import: it loads a local .env (development only; in
+// production PM2 supplies the environment) before ./db reads DATABASE_URL.
+import './env';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
-import dotenv from 'dotenv';
 
 import { exerciseRoutes } from './routes/exercises';
 import { workoutRoutes } from './routes/workouts';
 import { prRoutes } from './routes/prs';
 import { debugLogs, authenticate } from './middleware/auth';
-
-dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3003;
@@ -89,7 +89,13 @@ app.use((err: Error, _req: express.Request, res: express.Response, _next: expres
   });
 });
 
-app.listen(Number(PORT), '127.0.0.1', () => {
+// Express 5 passes a listen failure (EADDRINUSE and the like) to this callback
+// instead of throwing it; exit so PM2 sees a dead process, not a silent one.
+app.listen(Number(PORT), '127.0.0.1', (err?: Error) => {
+  if (err) {
+    console.error(`Weights API could not listen on port ${PORT}:`, err);
+    process.exit(1);
+  }
   console.log(`💪 Weights API running on port ${PORT}`);
 });
 

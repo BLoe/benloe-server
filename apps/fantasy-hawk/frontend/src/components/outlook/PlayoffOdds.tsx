@@ -83,7 +83,7 @@ export function PlayoffOdds({ playoffOdds, userTeam, raceStatus: _raceStatus, se
     <div className="space-y-6" data-testid="playoff-odds">
       {/* Odds Meter */}
       {userTeam && (
-        <div className="card bg-gradient-to-br from-court-base to-court-surface" data-testid="playoff-odds-meter">
+        <div className="card bg-linear-to-br/srgb from-court-base to-court-surface" data-testid="playoff-odds-meter">
           <div className="flex items-center gap-3 mb-6">
             <Trophy className="w-6 h-6 text-hawk-orange" />
             <h3 className="font-semibold text-gray-200 text-lg">Your Playoff Odds</h3>
@@ -121,7 +121,7 @@ export function PlayoffOdds({ playoffOdds, userTeam, raceStatus: _raceStatus, se
               {/* Visual Gauge */}
               <div className="mt-6 relative h-6 bg-court-surface rounded-full overflow-hidden">
                 <div
-                  className={`absolute inset-y-0 left-0 bg-gradient-to-r ${getOddsGradient(userTeam.playoffOdds)} rounded-full transition-all duration-700`}
+                  className={`absolute inset-y-0 left-0 bg-linear-to-r/srgb ${getOddsGradient(userTeam.playoffOdds)} rounded-full transition-all duration-700`}
                   style={{ width: `${userTeam.playoffOdds}%` }}
                 />
                 {/* Cutoff line at 50% */}
@@ -222,7 +222,7 @@ export function PlayoffOdds({ playoffOdds, userTeam, raceStatus: _raceStatus, se
                 .map((team, index) => (
                   <div
                     key={team.teamKey}
-                    className={`flex items-center justify-between p-2 rounded ${
+                    className={`flex items-center justify-between p-2 rounded-sm ${
                       team.isCurrentUser
                         ? 'bg-hawk-teal/20 border border-hawk-teal/30'
                         : team.clinched
@@ -238,7 +238,7 @@ export function PlayoffOdds({ playoffOdds, userTeam, raceStatus: _raceStatus, se
                       </span>
                     </div>
                     {team.clinched && (
-                      <span className="text-xs bg-green-500/20 text-green-400 px-1.5 py-0.5 rounded">
+                      <span className="text-xs bg-green-500/20 text-green-400 px-1.5 py-0.5 rounded-sm">
                         CLINCHED
                       </span>
                     )}
@@ -266,7 +266,7 @@ export function PlayoffOdds({ playoffOdds, userTeam, raceStatus: _raceStatus, se
                 .map((team, index) => (
                   <div
                     key={team.teamKey}
-                    className={`flex items-center justify-between p-2 rounded ${
+                    className={`flex items-center justify-between p-2 rounded-sm ${
                       team.isCurrentUser
                         ? 'bg-hawk-teal/20 border border-hawk-teal/30'
                         : team.eliminated
@@ -282,7 +282,7 @@ export function PlayoffOdds({ playoffOdds, userTeam, raceStatus: _raceStatus, se
                       </span>
                     </div>
                     {team.eliminated && (
-                      <span className="text-xs bg-red-500/20 text-red-400 px-1.5 py-0.5 rounded">
+                      <span className="text-xs bg-red-500/20 text-red-400 px-1.5 py-0.5 rounded-sm">
                         OUT
                       </span>
                     )}
@@ -337,7 +337,7 @@ export function PlayoffOdds({ playoffOdds, userTeam, raceStatus: _raceStatus, se
                     <div className="flex items-center gap-4">
                       <div className="w-24 h-2 bg-court-base rounded-full overflow-hidden">
                         <div
-                          className={`h-full bg-gradient-to-r ${getOddsGradient(team.playoffOdds)}`}
+                          className={`h-full bg-linear-to-r/srgb ${getOddsGradient(team.playoffOdds)}`}
                           style={{ width: `${team.playoffOdds}%` }}
                         />
                       </div>

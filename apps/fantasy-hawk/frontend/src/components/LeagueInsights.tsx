@@ -198,7 +198,7 @@ export function LeagueInsights({ selectedLeague }: LeagueInsightsProps) {
           {data.analysis.recommendation && (
             <div className="card bg-hawk-indigo/10 border border-hawk-indigo/30" data-testid="league-recommendation">
               <div className="flex items-start gap-3">
-                <Lightbulb className="w-6 h-6 text-hawk-indigo flex-shrink-0 mt-0.5" />
+                <Lightbulb className="w-6 h-6 text-hawk-indigo shrink-0 mt-0.5" />
                 <div>
                   <h4 className="font-medium text-gray-100 mb-1">Strategy Recommendation</h4>
                   <p className="text-gray-300">{data.analysis.recommendation}</p>
@@ -225,7 +225,7 @@ export function LeagueInsights({ selectedLeague }: LeagueInsightsProps) {
                       <span className="text-xs text-gray-400 w-20">Scarcity: {cat.scarcity}%</span>
                     </div>
                   </div>
-                  <span className={`px-2 py-0.5 rounded text-xs ${
+                  <span className={`px-2 py-0.5 rounded-sm text-xs ${
                     cat.importance === 'high'
                       ? 'bg-red-500/20 text-red-400'
                       : cat.importance === 'medium'

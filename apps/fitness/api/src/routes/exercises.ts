@@ -1,11 +1,10 @@
-import { Router, Request, Response } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { Router } from 'express';
+import { prisma } from '../db';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Get all exercise details for user
-router.get('/', async (req: Request, res: Response) => {
+router.get('/', async (req, res) => {
   try {
     const userId = req.user!.id;
 
@@ -30,7 +29,7 @@ router.get('/', async (req: Request, res: Response) => {
 });
 
 // Get specific exercise detail
-router.get('/:id', async (req: Request, res: Response) => {
+router.get('/:id', async (req, res) => {
   try {
     const { id } = req.params;
 
@@ -58,7 +57,7 @@ router.get('/:id', async (req: Request, res: Response) => {
 });
 
 // Get exercise by name
-router.get('/by-name/:name', async (req: Request, res: Response) => {
+router.get('/by-name/:name', async (req, res) => {
   try {
     const userId = req.user!.id;
     const { name } = req.params;
@@ -89,7 +88,7 @@ router.get('/by-name/:name', async (req: Request, res: Response) => {
 });
 
 // Create exercise detail
-router.post('/', async (req: Request, res: Response) => {
+router.post('/', async (req, res) => {
   try {
     const userId = req.user!.id;
     const { name, description, focusPoints, equipmentNeeded, modifications, videoUrl } = req.body;
@@ -123,7 +122,7 @@ router.post('/', async (req: Request, res: Response) => {
 });
 
 // Update exercise detail
-router.put('/:id', async (req: Request, res: Response) => {
+router.put('/:id', async (req, res) => {
   try {
     const { id } = req.params;
     const { name, description, focusPoints, equipmentNeeded, modifications, videoUrl } = req.body;
@@ -148,7 +147,7 @@ router.put('/:id', async (req: Request, res: Response) => {
 });
 
 // Upsert exercise detail by name (useful for AI tool calls)
-router.put('/by-name/:name', async (req: Request, res: Response) => {
+router.put('/by-name/:name', async (req, res) => {
   try {
     const userId = req.user!.id;
     const { name } = req.params;
@@ -186,7 +185,7 @@ router.put('/by-name/:name', async (req: Request, res: Response) => {
 });
 
 // Delete exercise detail
-router.delete('/:id', async (req: Request, res: Response) => {
+router.delete('/:id', async (req, res) => {
   try {
     const { id } = req.params;
 

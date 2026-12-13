@@ -1,9 +1,8 @@
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../db';
 import { authenticate } from '../middleware/auth';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Calculate 1RM using Epley formula
 function calculate1RM(weight: number, reps: number): number {
@@ -56,7 +55,7 @@ router.get('/', authenticate, async (req, res) => {
 // POST /api/workouts - Create new workout
 router.post('/', authenticate, async (req, res) => {
   try {
-    const { exerciseId, weight, reps } = req.body;
+    const { exerciseId, weight, reps } = req.body ?? {};
 
     if (!exerciseId || !weight || !reps) {
       return res.status(400).json({
@@ -130,7 +129,7 @@ router.get('/today', authenticate, async (req, res) => {
 // DELETE /api/workouts/:id - Delete workout
 router.delete('/:id', authenticate, async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id);
 
     const workout = await prisma.workout.findFirst({
       where: {

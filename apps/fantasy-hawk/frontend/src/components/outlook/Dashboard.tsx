@@ -151,7 +151,7 @@ export function OutlookDashboard({ standingsData, playoffsData, onRefresh }: Out
       {/* Main Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Current Standing */}
-        <div className="card bg-gradient-to-br from-court-base to-court-surface" data-testid="outlook-current-standing">
+        <div className="card bg-linear-to-br/srgb from-court-base to-court-surface" data-testid="outlook-current-standing">
           <div className="flex items-center justify-between mb-4">
             <span className="text-gray-400 text-sm">Current Standing</span>
             <Trophy className="w-5 h-5 text-hawk-orange" />
@@ -173,7 +173,7 @@ export function OutlookDashboard({ standingsData, playoffsData, onRefresh }: Out
         </div>
 
         {/* Projected Finish */}
-        <div className="card bg-gradient-to-br from-hawk-teal/20 to-court-base border border-hawk-teal/30" data-testid="outlook-projected-finish">
+        <div className="card bg-linear-to-br/srgb from-hawk-teal/20 to-court-base border border-hawk-teal/30" data-testid="outlook-projected-finish">
           <div className="flex items-center justify-between mb-4">
             <span className="text-gray-400 text-sm">Projected Finish</span>
             <Target className="w-5 h-5 text-hawk-teal" />
@@ -227,7 +227,7 @@ export function OutlookDashboard({ standingsData, playoffsData, onRefresh }: Out
         </div>
         <div className="relative h-4 bg-court-base rounded-full overflow-hidden">
           <div
-            className="absolute inset-y-0 left-0 bg-gradient-to-r from-hawk-teal to-hawk-orange rounded-full transition-all duration-500"
+            className="absolute inset-y-0 left-0 bg-linear-to-r/srgb from-hawk-teal to-hawk-orange rounded-full transition-all duration-500"
             style={{ width: `${Math.min(seasonProgress, 100)}%` }}
           />
           {/* Playoff start marker */}
@@ -256,7 +256,7 @@ export function OutlookDashboard({ standingsData, playoffsData, onRefresh }: Out
 
         {/* User's Playoff Status */}
         {userOdds && (
-          <div className="mb-6 p-4 rounded-lg bg-gradient-to-r from-hawk-orange/10 to-transparent border border-hawk-orange/20">
+          <div className="mb-6 p-4 rounded-lg bg-linear-to-r/srgb from-hawk-orange/10 to-transparent border border-hawk-orange/20">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div>
                 <div className="text-gray-400 text-sm mb-1">Playoff Odds</div>
@@ -400,7 +400,7 @@ export function OutlookDashboard({ standingsData, playoffsData, onRefresh }: Out
                       {team.winPace.toFixed(1)}/wk
                     </td>
                     <td className="text-center py-2 px-2">
-                      <span className={`px-2 py-0.5 rounded text-xs font-medium ${
+                      <span className={`px-2 py-0.5 rounded-sm text-xs font-medium ${
                         odds?.clinched ? 'bg-green-500/20 text-green-400' :
                         odds?.eliminated ? 'bg-red-500/20 text-red-400' :
                         (odds?.playoffOdds || 0) >= 50 ? 'bg-green-500/10 text-green-400' :
