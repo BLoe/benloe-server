@@ -6,7 +6,8 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  // api/dist and the generated Prisma client are build output, not source.
+  globalIgnores(['dist', 'api/dist', 'api/src/generated']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

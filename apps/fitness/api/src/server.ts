@@ -1,8 +1,10 @@
+// Must stay the first import: it loads the secrets file before ./db (pulled in
+// by the route modules) reads DATABASE_URL.
+import './env';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
-import dotenv from 'dotenv';
 
 import { authenticate } from './middleware/auth';
 import { profileRoutes } from './routes/profile';
@@ -13,8 +15,6 @@ import { metricRoutes } from './routes/metrics';
 import { milestoneRoutes } from './routes/milestones';
 import { chatRoutes } from './routes/chat';
 import { weightsProxyRoutes } from './routes/weights-proxy';
-
-dotenv.config({ path: '/run/benloe-secrets/fitness.env' });
 
 const app = express();
 const PORT = process.env.PORT || 3007;
@@ -48,6 +48,14 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
+// Express 5 leaves req.body undefined when a request carries no body; Express 4
+// gave an empty object. The handlers destructure req.body, so a bodyless POST
+// or PUT would turn their 400s into 500s. Keep the old contract in one place.
+app.use((req, _res, next) => {
+  req.body ??= {};
+  next();
+});
+
 // Health check (no auth)
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok', service: 'fitness-api' });
@@ -80,7 +88,13 @@ app.use((err: Error, _req: express.Request, res: express.Response, _next: expres
   });
 });
 
-app.listen(Number(PORT), '127.0.0.1', () => {
+// Express 5 passes a listen failure (EADDRINUSE and the like) to this callback
+// instead of throwing it; exit so PM2 sees a dead process, not a silent one.
+app.listen(Number(PORT), '127.0.0.1', (err?: Error) => {
+  if (err) {
+    console.error(`Fitness API could not listen on port ${PORT}:`, err);
+    process.exit(1);
+  }
   console.log(`Fitness API running on port ${PORT}`);
 });
 

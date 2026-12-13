@@ -1,11 +1,10 @@
-import { Router, Request, Response } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { Router } from 'express';
+import { prisma } from '../db';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Get user profile
-router.get('/', async (req: Request, res: Response) => {
+router.get('/', async (req, res) => {
   try {
     const userId = req.user!.id;
 
@@ -34,7 +33,7 @@ router.get('/', async (req: Request, res: Response) => {
 });
 
 // Update user profile
-router.put('/', async (req: Request, res: Response) => {
+router.put('/', async (req, res) => {
   try {
     const userId = req.user!.id;
     const { primaryGoalSummary, goalType, targetDate, constraints, notes } = req.body;

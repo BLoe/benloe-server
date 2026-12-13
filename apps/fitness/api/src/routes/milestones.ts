@@ -1,11 +1,10 @@
-import { Router, Request, Response } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { Router } from 'express';
+import { prisma } from '../db';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Get all milestones
-router.get('/', async (req: Request, res: Response) => {
+router.get('/', async (req, res) => {
   try {
     const userId = req.user!.id;
     const { includeCompleted } = req.query;
@@ -29,7 +28,7 @@ router.get('/', async (req: Request, res: Response) => {
 });
 
 // Create milestone
-router.post('/', async (req: Request, res: Response) => {
+router.post('/', async (req, res) => {
   try {
     const userId = req.user!.id;
     const { title, description, targetDate } = req.body;
@@ -56,7 +55,7 @@ router.post('/', async (req: Request, res: Response) => {
 });
 
 // Update milestone
-router.put('/:id', async (req: Request, res: Response) => {
+router.put('/:id', async (req, res) => {
   try {
     const { id } = req.params;
     const { title, description, targetDate, sortOrder } = req.body;
@@ -79,7 +78,7 @@ router.put('/:id', async (req: Request, res: Response) => {
 });
 
 // Mark milestone complete
-router.put('/:id/complete', async (req: Request, res: Response) => {
+router.put('/:id/complete', async (req, res) => {
   try {
     const { id } = req.params;
 
@@ -99,7 +98,7 @@ router.put('/:id/complete', async (req: Request, res: Response) => {
 });
 
 // Complete milestone by title (for AI tool calls)
-router.put('/by-title/:title/complete', async (req: Request, res: Response) => {
+router.put('/by-title/:title/complete', async (req, res) => {
   try {
     const userId = req.user!.id;
     const { title } = req.params;
@@ -133,7 +132,7 @@ router.put('/by-title/:title/complete', async (req: Request, res: Response) => {
 });
 
 // Delete milestone
-router.delete('/:id', async (req: Request, res: Response) => {
+router.delete('/:id', async (req, res) => {
   try {
     const { id } = req.params;
 
