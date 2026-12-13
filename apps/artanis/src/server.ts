@@ -14,13 +14,17 @@ import { claudeRouter } from './routes/claude';
 import { authenticate } from './middleware/auth';
 import { authService } from './services/auth';
 
-dotenv.config();
+// dotenv 17+ prints a banner on every load unless told not to.
+dotenv.config({ quiet: true });
 
 const app = express();
 const PORT = process.env.PORT || 3002;
 
-// Trust proxy for proper IP forwarding behind Caddy
-app.set('trust proxy', true);
+// Trust X-Forwarded-* only from the reverse proxy on this host (Caddy reaches
+// us over loopback; we listen on 127.0.0.1 only). `true` trusted every hop,
+// which makes req.ip the left-most X-Forwarded-For entry — whatever the
+// client typed — and express-rate-limit refuses to key on that.
+app.set('trust proxy', 'loopback');
 
 // Security middleware
 app.use(
@@ -39,7 +43,7 @@ app.use(
 // Rate limiting - only protect sensitive auth endpoints, not token validation
 const authLimiter = rateLimit({
   windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS || '900000'), // 15 minutes
-  max: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS || '20'), // 20 login attempts per 15 minutes
+  limit: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS || '20'), // 20 login attempts per 15 minutes
   message:
     'Too many authentication attempts from this IP, please try again later.',
   standardHeaders: true,
@@ -79,6 +83,16 @@ app.use(
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+
+// Express 5 leaves req.body undefined when no parser handled the request
+// (Express 4 gave {}). Keep the old shape so a bodiless POST still reaches the
+// route's own validation instead of failing on the body itself.
+app.use((req, _res, next) => {
+  if (req.body === undefined) {
+    req.body = {};
+  }
+  next();
+});
 
 // Static files
 app.use(express.static(path.join(__dirname, '../public')));
@@ -166,7 +180,13 @@ app.use(
   }
 );
 
-app.listen(Number(PORT), '127.0.0.1', () => {
+// Express 5 hands a listen failure (port in use, …) to this callback instead
+// of letting the 'error' event crash the process. Exit so PM2 sees it.
+app.listen(Number(PORT), '127.0.0.1', (error?: Error) => {
+  if (error) {
+    console.error('Failed to start Artanis Auth Server:', error);
+    process.exit(1);
+  }
   console.log(`🔐 Artanis Auth Server running on port ${PORT}`);
 });
 

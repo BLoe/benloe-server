@@ -96,8 +96,16 @@ src/
 ### Configuration Files
 
 - `prisma/schema.prisma`: Database schema and relationships
+- `prisma.config.ts`: Prisma CLI configuration (Prisma 7 keeps the database
+  URL here for `db push`/`migrate`/`studio`, not in the schema)
+- `src/services/db.ts`: The one PrismaClient. It connects through the
+  better-sqlite3 driver adapter with `timestampFormat: 'unixepoch-ms'` — the
+  format every DateTime in `artanis.db` is stored in. Do not change it without
+  migrating the data: mixed formats break the session and magic-link expiry
+  comparisons silently.
 - `ecosystem.config.js`: PM2 process configuration
-- `tailwind.config.js`: Styling build configuration
+- `src/input.css`: Tailwind 4 configuration and the auth pages' custom styles
+  (there is no `tailwind.config.js`)
 - `.env`: Environment variables (not committed)
 
 ### Frontend Views
@@ -154,7 +162,8 @@ src/
 ### Core Operations
 
 - `npm run dev`: Start development server with file watching
-- `npm run build`: Build production assets and TypeScript
+- `npm run build`: Generate the Prisma client, build the CSS, compile TypeScript
+  (Prisma 7 no longer generates the client on `npm install`)
 - `npm run start`: Run production server
 - `npm run clean-code`: Auto-fix linting and format code
 

@@ -6,7 +6,7 @@
  */
 
 import dotenv from 'dotenv';
-dotenv.config({ path: '/run/benloe-secrets/artanis.env' });
+dotenv.config({ path: '/run/benloe-secrets/artanis.env', quiet: true });
 
 import { getEncryptionService, EncryptionService } from '../src/services/encryption';
 

@@ -5,10 +5,8 @@
  * encrypted API key.
  */
 
-import { PrismaClient } from '@prisma/client';
+import { prisma } from './db';
 import { getEncryptionService } from './encryption';
-
-const prisma = new PrismaClient();
 
 const CLAUDE_API_URL = 'https://api.anthropic.com/v1/messages';
 const ANTHROPIC_VERSION = '2023-06-01';
