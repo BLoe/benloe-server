@@ -1,9 +1,8 @@
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../db';
 import { authenticate } from '../middleware/auth';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // GET /api/exercises - Get user's exercises
 router.get('/', authenticate, async (req, res) => {
@@ -23,7 +22,7 @@ router.get('/', authenticate, async (req, res) => {
 // POST /api/exercises - Create new exercise
 router.post('/', authenticate, async (req, res) => {
   try {
-    const { name, initialWeight } = req.body;
+    const { name, initialWeight } = req.body ?? {};
 
     if (!name) {
       return res.status(400).json({ error: 'Exercise name is required' });
@@ -92,7 +91,7 @@ router.post('/', authenticate, async (req, res) => {
 // DELETE /api/exercises/:id - Delete exercise
 router.delete('/:id', authenticate, async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id);
 
     const exercise = await prisma.exercise.findFirst({
       where: {

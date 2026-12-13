@@ -39,7 +39,7 @@ export function StrategyAnalyzer({ analysis, totalTeams }: StrategyAnalyzerProps
   return (
     <div className="space-y-6" data-testid="punt-analyzer">
       {/* Current Build Detection */}
-      <div className="card bg-gradient-to-r from-hawk-indigo/10 to-hawk-teal/10 border border-hawk-indigo/30" data-testid="punt-current-build">
+      <div className="card bg-linear-to-r/srgb from-hawk-indigo/10 to-hawk-teal/10 border border-hawk-indigo/30" data-testid="punt-current-build">
         <div className="flex items-center gap-2 mb-4">
           <Target className="w-6 h-6 text-hawk-indigo" />
           <h3 className="font-semibold text-gray-100 text-lg">Your Current Build</h3>
@@ -52,7 +52,7 @@ export function StrategyAnalyzer({ analysis, totalTeams }: StrategyAnalyzerProps
               <div className="text-2xl font-bold text-hawk-teal">
                 {analysis.detectedBuild}
               </div>
-              <div className="px-2 py-1 bg-hawk-teal/20 rounded text-sm text-hawk-teal">
+              <div className="px-2 py-1 bg-hawk-teal/20 rounded-sm text-sm text-hawk-teal">
                 {analysis.confidence}% Confidence
               </div>
             </div>
@@ -153,7 +153,7 @@ function CategoryRankBar({
       <div className="flex-1 relative">
         <div className="h-6 bg-gray-800 rounded-full overflow-hidden">
           {/* Background gradient indicating good (left) to bad (right) */}
-          <div className="absolute inset-0 bg-gradient-to-r from-green-900/30 via-gray-800 to-red-900/30" />
+          <div className="absolute inset-0 bg-linear-to-r/srgb from-green-900/30 via-gray-800 to-red-900/30" />
           {/* Rank indicator */}
           <div
             className={`absolute top-0 h-full w-4 rounded-full ${getBarColor()} shadow-lg transform -translate-x-1/2`}
@@ -200,7 +200,7 @@ function ArchetypeCard({ archetype }: { archetype: PuntArchetype }) {
           <span className="font-medium text-gray-100">{archetype.name}</span>
         </div>
         <div
-          className={`px-2 py-0.5 rounded text-sm font-semibold ${getScoreColor(archetype.matchScore)}`}
+          className={`px-2 py-0.5 rounded-sm text-sm font-semibold ${getScoreColor(archetype.matchScore)}`}
           data-testid={`punt-archetype-match-${archetype.id}`}
         >
           {archetype.matchScore}% Match

@@ -182,7 +182,7 @@ export const gameService = {
       return db.prepare('SELECT * FROM games ORDER BY name ASC').all() as Game[];
     } catch (error) {
       console.error('Error fetching games:', error);
-      throw new Error('Failed to fetch games');
+      throw new Error('Failed to fetch games', { cause: error });
     }
   },
 
@@ -192,7 +192,7 @@ export const gameService = {
       return game || null;
     } catch (error) {
       console.error('Error fetching game by ID:', error);
-      throw new Error('Failed to fetch game');
+      throw new Error('Failed to fetch game', { cause: error });
     }
   },
 
@@ -203,7 +203,7 @@ export const gameService = {
         .all(`%${query}%`) as Game[];
     } catch (error) {
       console.error('Error searching games:', error);
-      throw new Error('Failed to search games');
+      throw new Error('Failed to search games', { cause: error });
     }
   },
 
@@ -236,10 +236,10 @@ export const gameService = {
       return game;
     } catch (error: any) {
       if (error.code === 'SQLITE_CONSTRAINT_UNIQUE') {
-        throw new Error('Game already exists (duplicate BGG ID)');
+        throw new Error('Game already exists (duplicate BGG ID)', { cause: error });
       }
       console.error('Error creating game:', error);
-      throw new Error('Failed to create game');
+      throw new Error('Failed to create game', { cause: error });
     }
   },
 
@@ -263,7 +263,7 @@ export const gameService = {
       return gameService.getById(id);
     } catch (error) {
       console.error('Error updating game:', error);
-      throw new Error('Failed to update game');
+      throw new Error('Failed to update game', { cause: error });
     }
   },
 
@@ -273,10 +273,10 @@ export const gameService = {
       return result.changes > 0;
     } catch (error: any) {
       if (error.code === 'SQLITE_CONSTRAINT_FOREIGNKEY') {
-        throw new Error('Cannot delete game: it has associated events');
+        throw new Error('Cannot delete game: it has associated events', { cause: error });
       }
       console.error('Error deleting game:', error);
-      throw new Error('Failed to delete game');
+      throw new Error('Failed to delete game', { cause: error });
     }
   },
 };
@@ -360,7 +360,7 @@ export const eventService = {
       });
     } catch (error) {
       console.error('Error fetching events:', error);
-      throw new Error('Failed to fetch events');
+      throw new Error('Failed to fetch events', { cause: error });
     }
   },
 
@@ -370,7 +370,7 @@ export const eventService = {
       return events.find((e) => e.id === id) || null;
     } catch (error) {
       console.error('Error fetching event by ID:', error);
-      throw new Error('Failed to fetch event');
+      throw new Error('Failed to fetch event', { cause: error });
     }
   },
 
@@ -384,7 +384,7 @@ export const eventService = {
       );
     } catch (error) {
       console.error('Error fetching events by user ID:', error);
-      throw new Error('Failed to fetch user events');
+      throw new Error('Failed to fetch user events', { cause: error });
     }
   },
 
@@ -423,7 +423,7 @@ export const eventService = {
       return eventService.getById(id);
     } catch (error) {
       console.error('Error creating event:', error);
-      throw new Error('Failed to create event');
+      throw new Error('Failed to create event', { cause: error });
     }
   },
 
@@ -447,7 +447,7 @@ export const eventService = {
       return eventService.getById(id);
     } catch (error) {
       console.error('Error updating event:', error);
-      throw new Error('Failed to update event');
+      throw new Error('Failed to update event', { cause: error });
     }
   },
 };
@@ -461,7 +461,7 @@ export const commitmentService = {
         .all(eventId) as Commitment[];
     } catch (error) {
       console.error('Error fetching commitments by event ID:', error);
-      throw new Error('Failed to fetch commitments');
+      throw new Error('Failed to fetch commitments', { cause: error });
     }
   },
 
@@ -472,7 +472,7 @@ export const commitmentService = {
         .all(userId) as Commitment[];
     } catch (error) {
       console.error('Error fetching commitments by user ID:', error);
-      throw new Error('Failed to fetch user commitments');
+      throw new Error('Failed to fetch user commitments', { cause: error });
     }
   },
 
@@ -484,7 +484,7 @@ export const commitmentService = {
       return commitment || null;
     } catch (error) {
       console.error('Error fetching user commitment for event:', error);
-      throw new Error('Failed to fetch commitment');
+      throw new Error('Failed to fetch commitment', { cause: error });
     }
   },
 
@@ -511,10 +511,10 @@ export const commitmentService = {
       return commitment;
     } catch (error: any) {
       if (error.code === 'SQLITE_CONSTRAINT_UNIQUE') {
-        throw new Error('User already has a commitment to this event');
+        throw new Error('User already has a commitment to this event', { cause: error });
       }
       console.error('Error creating commitment:', error);
-      throw new Error('Failed to create commitment');
+      throw new Error('Failed to create commitment', { cause: error });
     }
   },
 
@@ -523,8 +523,7 @@ export const commitmentService = {
       const fields = Object.keys(data).filter((key) => key !== 'id' && key !== 'joinedAt');
       if (fields.length === 0) {
         const commitment = db.prepare('SELECT * FROM commitments WHERE id = ?').get(id) as
-          | Commitment
-          | undefined;
+          Commitment | undefined;
         return commitment || null;
       }
 
@@ -543,7 +542,7 @@ export const commitmentService = {
       return commitment;
     } catch (error) {
       console.error('Error updating commitment:', error);
-      throw new Error('Failed to update commitment');
+      throw new Error('Failed to update commitment', { cause: error });
     }
   },
 
@@ -553,7 +552,7 @@ export const commitmentService = {
       return result.changes > 0;
     } catch (error) {
       console.error('Error deleting commitment:', error);
-      throw new Error('Failed to delete commitment');
+      throw new Error('Failed to delete commitment', { cause: error });
     }
   },
 
@@ -565,7 +564,7 @@ export const commitmentService = {
       return result.count || 0;
     } catch (error) {
       console.error('Error counting commitments:', error);
-      throw new Error('Failed to count commitments');
+      throw new Error('Failed to count commitments', { cause: error });
     }
   },
 };

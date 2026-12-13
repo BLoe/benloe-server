@@ -58,7 +58,7 @@ export default function Horizon({ league }: { league: { leagueId: string } }) {
             <select
               value={selected.rosterId}
               onChange={(e) => setRosterId(Number(e.target.value))}
-              className="slab bg-transparent outline-none cursor-pointer min-w-0 truncate"
+              className="slab bg-transparent outline-hidden cursor-pointer min-w-0 truncate"
               style={{ fontSize: 'var(--t-body)' }}
             >
               {teams.map((t) => (
@@ -140,7 +140,7 @@ function OrientationRule({ teams }: { teams: BoardTeam[] }) {
                     style={{ left: '50%', width: 1, background: 'var(--rule-strong)' }}
                   />
                   <div
-                    className="absolute top-1/2 -translate-y-1/2"
+                    className="absolute top-1/2"
                     style={{
                       left: `${Math.max(0, Math.min(100, at * 100))}%`,
                       transform: 'translate(-50%, -50%)',

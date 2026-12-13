@@ -106,7 +106,7 @@ class BGGService {
       return results;
     } catch (error) {
       console.error('Error searching BGG:', error);
-      throw new Error('Failed to search BoardGameGeek');
+      throw new Error('Failed to search BoardGameGeek', { cause: error });
     }
   }
 
@@ -190,7 +190,7 @@ class BGGService {
       };
     } catch (error) {
       console.error('Error getting BGG game details:', error);
-      throw new Error('Failed to get game details from BoardGameGeek');
+      throw new Error('Failed to get game details from BoardGameGeek', { cause: error });
     }
   }
 

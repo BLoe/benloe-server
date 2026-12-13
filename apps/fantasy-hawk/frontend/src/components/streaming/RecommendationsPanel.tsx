@@ -121,7 +121,7 @@ export function RecommendationsPanel({ leagueKey }: RecommendationsPanelProps) {
         </div>
         <button
           onClick={loadRecommendations}
-          className="p-1.5 rounded hover:bg-court-surface text-gray-400 hover:text-white transition-colors"
+          className="p-1.5 rounded-sm hover:bg-court-surface text-gray-400 hover:text-white transition-colors"
           title="Refresh recommendations"
         >
           <RefreshCw className="w-4 h-4" />
@@ -153,7 +153,7 @@ export function RecommendationsPanel({ leagueKey }: RecommendationsPanelProps) {
                 <div className="text-sm font-medium text-gray-200 truncate">{rec.drop.name}</div>
                 <div className="text-xs text-gray-500">{rec.drop.team} · {rec.drop.games_this_week}G</div>
               </div>
-              <ArrowRight className="w-4 h-4 text-gray-500 flex-shrink-0" />
+              <ArrowRight className="w-4 h-4 text-gray-500 shrink-0" />
               <div className="flex-1 text-center">
                 <div className="text-xs text-hawk-teal uppercase tracking-wider mb-1">Add</div>
                 <div className="text-sm font-medium text-gray-200 truncate">{rec.add.name}</div>

@@ -44,13 +44,11 @@ This monorepo contains all the applications, infrastructure configs, and shared 
 ## Quick Start
 
 ```bash
-# Install all dependencies
-npm install
+# Each app is standalone: its own package.json, lockfile and node_modules.
+cd apps/<app> && npm ci && npm run build
 
-# Build all apps
-npm run build
-
-# Run linting and formatting
+# The repo root holds only shared tooling (ESLint, Prettier, Playwright).
+npm ci
 npm run clean-code
 ```
 
@@ -86,7 +84,7 @@ See `docs/SECRETS.md` for the design, the operational commands, and an honest ac
 1. Create directory: `mkdir /srv/benloe/apps/my-new-app`
 2. Add code and `ecosystem.config.js`
 3. If it needs secrets, create a set named `my-new-app` at [secrets.benloe.com](https://secrets.benloe.com), put its keys there, and read `/run/benloe-secrets/my-new-app.env`
-4. Add workspaces entry to root `package.json` if using npm dependencies
+4. Give it its own `package.json` and lockfile (there is no root workspace)
 5. Commit and push
 
 ## Infrastructure

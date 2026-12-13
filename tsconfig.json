@@ -2,8 +2,8 @@
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["ES2022"],
-    "module": "commonjs",
-    "moduleResolution": "node",
+    "module": "node16",
+    "moduleResolution": "node16",
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
     "allowJs": true,
@@ -30,6 +30,6 @@
     "forceConsistentCasingInFileNames": true
   },
   "include": ["shared/**/*"],
-  "exclude": ["node_modules", "dist", "artanis", "gamenight", "homepage"],
-  "references": [{ "path": "./shared" }, { "path": "./artanis" }, { "path": "./gamenight" }]
+  "exclude": ["node_modules", "dist"],
+  "references": [{ "path": "./shared" }]
 }

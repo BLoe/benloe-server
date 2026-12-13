@@ -1,3 +1,9 @@
+// ESLint 10 looks for the config nearest each linted FILE, so a bare `eslint .`
+// from here would hand apps/artanis, apps/fitness, apps/gamenight and
+// apps/fantasy-hawk/frontend to their own eslint.config.js (and fail unless each
+// has its node_modules installed). The lint scripts in package.json pass
+// `--config eslint.config.js` so that this one file keeps governing the whole
+// repo, as it did under ESLint 8.
 const typescriptEslint = require('@typescript-eslint/eslint-plugin');
 const typescriptParser = require('@typescript-eslint/parser');
 
@@ -73,6 +79,8 @@ module.exports = [
       '**/dist/**',
       '**/build/**',
       '**/node_modules/**',
+      // Prisma 7 generates its client as TypeScript inside the app (gitignored)
+      '**/src/generated/**',
       '**/*.config.js',
       '**/*.config.ts',
       '**/public/**',

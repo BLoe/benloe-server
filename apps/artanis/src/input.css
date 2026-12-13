@@ -1,6 +1,51 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+/* Tailwind 4 is configured here, not in tailwind.config.js (removed). */
+@source '../views';
+
+@theme {
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
+    Arial, sans-serif;
+  --color-primary-50: #f0f9ff;
+  --color-primary-500: #3b82f6;
+  --color-primary-600: #2563eb;
+  --color-primary-700: #1d4ed8;
+}
+
+/*
+  Tailwind 3 defaults that Tailwind 4 changed, kept so the pages render as
+  they did: borders without an explicit colour were gray-200 (now
+  currentColor), placeholders were gray-400 (now the text colour at 50%),
+  buttons had a pointer cursor (now the default arrow), and text fields kept
+  the browser's white background (now transparent).
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    opacity: 1;
+    color: var(--color-gray-400);
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  input:where(:not([type='button'], [type='reset'], [type='submit'])),
+  select,
+  textarea {
+    background-color: #fff;
+  }
+}
 
 /* Custom styles for authentication pages */
 @layer components {
@@ -15,7 +60,11 @@
   }
 
   .auth-button {
-    @apply bg-gradient-to-r from-purple-500 to-blue-500 text-white font-semibold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200;
+    /* Tailwind 3's purple-500 → blue-500, written out: Tailwind 4 shifted the
+       palette and blends gradients in a different colour space, which made
+       this button visibly more saturated. */
+    background-image: linear-gradient(to right, #a855f7, #3b82f6);
+    @apply text-white font-semibold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200;
   }
 
   .auth-input {

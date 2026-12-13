@@ -51,7 +51,7 @@ export default function SignIn({ onDone }: { onDone: () => void }) {
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
-            className="fig w-full mt-2 px-2.5 py-2 bg-[var(--paper)] border border-[var(--rule-strong)] outline-none"
+            className="fig w-full mt-2 px-2.5 py-2 bg-[var(--paper)] border border-[var(--rule-strong)] outline-hidden"
             style={{ fontSize: 'var(--t-body)' }}
           />
           <button

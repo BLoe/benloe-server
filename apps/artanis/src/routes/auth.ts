@@ -16,7 +16,7 @@ function setSessionCookie(res: Response, jwtToken: string): void {
 }
 
 const magicLinkSchema = z.object({
-  email: z.string().email('Valid email is required'),
+  email: z.email('Valid email is required'),
   redirectUrl: z.string().optional(),
 });
 
@@ -42,7 +42,7 @@ router.post('/magic-link', async (req, res) => {
     if (error instanceof z.ZodError) {
       return res.status(400).json({
         error: 'Invalid request data',
-        details: error.errors,
+        details: error.issues,
       });
     }
 
@@ -84,7 +84,7 @@ router.post('/verify', async (req, res) => {
     if (error instanceof z.ZodError) {
       return res.status(400).json({
         error: 'Invalid request data',
-        details: error.errors,
+        details: error.issues,
       });
     }
 

@@ -1,6 +1,5 @@
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../db';
 
-const prisma = new PrismaClient();
 const WEIGHTS_API_URL = process.env.WEIGHTS_API_URL || 'http://localhost:3003';
 
 export async function executeToolCall(

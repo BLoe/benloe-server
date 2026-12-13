@@ -236,8 +236,16 @@ export function buildDashboardApp(deps: DashboardDeps) {
     return typeof name !== 'string' || !SET_NAME_RE.test(name);
   }
 
+  /** `:name` is a plain named segment, so Express always hands back one
+   *  string; its types (v5) allow string[] for wildcard segments. Anything that
+   *  is not a single string becomes '' and is refused by badName. */
+  function setName(req: Request): string {
+    const raw = req.params.name;
+    return typeof raw === 'string' ? raw : '';
+  }
+
   app.post('/api/sets/:name', (req: AuthedRequest, res) => {
-    const name = req.params.name ?? '';
+    const name = setName(req);
     if (badName(name)) return res.status(400).json({ error: `Invalid set name — expected ${SET_NAME_RE}.` });
     const { document } = (req.body ?? {}) as { document?: unknown };
     if (typeof document !== 'string') return res.status(400).json({ error: 'document (a string) is required' });
@@ -247,7 +255,7 @@ export function buildDashboardApp(deps: DashboardDeps) {
   /** Restore is a SAVE of an old version's text, never a delete of newer ones.
    *  History stays append-only, so an accidental restore is itself undoable. */
   app.post('/api/sets/:name/restore', (req: AuthedRequest, res) => {
-    const name = req.params.name ?? '';
+    const name = setName(req);
     if (badName(name)) return res.status(400).json({ error: `Invalid set name — expected ${SET_NAME_RE}.` });
     const { version } = (req.body ?? {}) as { version?: unknown };
     if (typeof version !== 'number' || !Number.isInteger(version)) {
@@ -264,7 +272,7 @@ export function buildDashboardApp(deps: DashboardDeps) {
   });
 
   app.delete('/api/sets/:name', (req: AuthedRequest, res) => {
-    const name = req.params.name ?? '';
+    const name = setName(req);
     if (badName(name)) return res.status(400).json({ error: `Invalid set name — expected ${SET_NAME_RE}.` });
     // `shared` is load-bearing for every other set; deleting it would silently
     // strip JWT_SECRET from every rendered file at the next save.

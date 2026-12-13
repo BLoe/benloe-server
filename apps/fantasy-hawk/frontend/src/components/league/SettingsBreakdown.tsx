@@ -136,7 +136,7 @@ export function SettingsBreakdown({ settings, leagueName }: SettingsBreakdownPro
                       <span className="text-gray-100">{cat.name}</span>
                     </td>
                     <td className="py-3 px-2">
-                      <span className={`px-2 py-0.5 rounded text-sm ${
+                      <span className={`px-2 py-0.5 rounded-sm text-sm ${
                         isStandard
                           ? 'bg-green-500/20 text-green-400'
                           : 'bg-hawk-orange/20 text-hawk-orange'
@@ -209,7 +209,7 @@ export function SettingsBreakdown({ settings, leagueName }: SettingsBreakdownPro
             {settings.missingStandard.map((cat) => (
               <span
                 key={cat}
-                className="px-2 py-1 bg-red-500/20 text-red-400 rounded text-sm"
+                className="px-2 py-1 bg-red-500/20 text-red-400 rounded-sm text-sm"
               >
                 {cat}
               </span>
@@ -230,7 +230,7 @@ export function SettingsBreakdown({ settings, leagueName }: SettingsBreakdownPro
             {STANDARD_CATEGORY_ABBRS.map((cat) => (
               <span
                 key={cat}
-                className="px-2 py-1 bg-gray-700/50 text-gray-300 rounded text-sm"
+                className="px-2 py-1 bg-gray-700/50 text-gray-300 rounded-sm text-sm"
               >
                 {cat}
               </span>

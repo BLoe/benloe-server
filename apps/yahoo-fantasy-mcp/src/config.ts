@@ -2,7 +2,9 @@ import { config as dotenvConfig } from 'dotenv';
 
 // benloe-secrets renders one tmpfs file per app; this is this service's own
 // secret set merged over 'shared', and holds nothing another app owns.
-dotenvConfig({ path: '/run/benloe-secrets/yahoo-fantasy-mcp.env' });
+// quiet: dotenv 17+ prints an "injected env (n) from <path>" line to stdout on
+// every load unless told not to.
+dotenvConfig({ path: '/run/benloe-secrets/yahoo-fantasy-mcp.env', quiet: true });
 
 function requireEnv(name: string): string {
   const value = process.env[name];

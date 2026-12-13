@@ -77,7 +77,9 @@ async function handleMcpRequest(req: Request, res: Response) {
   const session = sessionResult as McpSession;
 
   // Parse JSON-RPC request
-  const body = req.body;
+  // Express 5 leaves req.body undefined for a request with no parsable body;
+  // Express 4 gave {}, which falls through to the JSON-RPC validation below.
+  const body = req.body ?? {};
   if (!body || typeof body !== 'object') {
     return res.status(400).json({
       jsonrpc: '2.0',

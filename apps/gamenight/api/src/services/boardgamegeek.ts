@@ -36,7 +36,7 @@ class BoardGameGeekService {
       return items.slice(0, 10); // Limit to top 10 results
     } catch (error) {
       console.error('BGG search failed:', error);
-      throw new Error('Failed to search BoardGameGeek');
+      throw new Error('Failed to search BoardGameGeek', { cause: error });
     }
   }
 
@@ -48,7 +48,7 @@ class BoardGameGeekService {
       return this.parseGameXML(xml);
     } catch (error) {
       console.error('BGG game details failed:', error);
-      throw new Error('Failed to get game details from BoardGameGeek');
+      throw new Error('Failed to get game details from BoardGameGeek', { cause: error });
     }
   }
 

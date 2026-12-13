@@ -22,11 +22,11 @@ const contentBlockSchema = z.union([
 const toolSchema = z.object({
   name: z.string(),
   description: z.string(),
-  input_schema: z.object({
+  input_schema: z.looseObject({
     type: z.literal('object'),
-    properties: z.record(z.any()).optional(),
+    properties: z.record(z.string(), z.any()).optional(),
     required: z.array(z.string()).optional(),
-  }).passthrough(),
+  }),
 });
 
 // Request validation schema
@@ -75,7 +75,7 @@ router.post('/messages', async (req: Request, res: Response): Promise<void> => {
     if (!parsed.success) {
       res.status(400).json({
         error: 'Invalid request',
-        details: parsed.error.errors,
+        details: parsed.error.issues,
       });
       return;
     }
@@ -109,7 +109,7 @@ router.post(
       if (!parsed.success) {
         res.status(400).json({
           error: 'Invalid request',
-          details: parsed.error.errors,
+          details: parsed.error.issues,
         });
         return;
       }

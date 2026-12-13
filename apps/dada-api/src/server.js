@@ -163,7 +163,7 @@ app.get('/api/drills/:drillId', async (req, res) => {
 app.post('/api/sessions', async (req, res) => {
   try {
     const db = await getDb();
-    const { drillId } = req.body;
+    const { drillId } = req.body ?? {};
     const userId = req.userId;
 
     // Verify drill exists
@@ -227,7 +227,7 @@ app.post('/api/sessions/:sessionId/throws', async (req, res) => {
   try {
     const db = await getDb();
     const { sessionId } = req.params;
-    const { number, ringType, score } = req.body;
+    const { number, ringType, score } = req.body ?? {};
     const userId = req.userId;
 
     // Verify session exists and belongs to user
@@ -489,6 +489,12 @@ app.get('/health', (req, res) => {
 });
 
 // Start server
-app.listen(PORT, '127.0.0.1', () => {
+// Express 5 passes a listen failure (EADDRINUSE and the like) to this callback
+// instead of throwing it; exit so PM2 sees a dead process, not a silent one.
+app.listen(PORT, '127.0.0.1', (err) => {
+  if (err) {
+    console.error(`DADA API could not listen on port ${PORT}:`, err);
+    process.exit(1);
+  }
   console.log(`DADA API server running on port ${PORT}`);
 });

@@ -1,6 +1,43 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+/*
+ * Tailwind 4 keeps its theme in CSS (this replaces tailwind.config.js). Colour
+ * and type are still defined once, in :root below; this only maps Tailwind's
+ * names onto those custom properties. `inline` makes a utility emit the
+ * var(...) itself, so nothing here competes with the :root definitions.
+ */
+@theme inline {
+  --font-display: var(--font-display), Georgia, serif;
+  --font-body: var(--font-body), system-ui, sans-serif;
+  --font-fig: var(--font-fig), ui-monospace, monospace;
+
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-rule: var(--rule);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-dim: var(--dim);
+  --color-brass: var(--brass);
+  --color-live: var(--live);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-qb: var(--qb);
+  --color-rb: var(--rb);
+  --color-wr: var(--wr);
+  --color-te: var(--te);
+  --color-def: var(--def);
+}
+
+/* Tailwind 4's reset leaves buttons with the default arrow; 3 gave them a
+   pointer, and every row on the board is a button. */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
 
 /*
  * Gavel's design system. Every colour and every typeface is defined here and
@@ -74,126 +111,143 @@
   --def: #8d8579;
 }
 
-* {
-  box-sizing: border-box;
-}
-
-html,
-body,
-#root {
-  height: 100%;
-}
-
-body {
-  margin: 0;
-  background: var(--ground);
-  color: var(--ink);
-  font-family: var(--font-body);
-  font-size: 13px;
-  line-height: 1.45;
-  -webkit-font-smoothing: antialiased;
-  /* The board owns the viewport; only individual columns scroll. */
-  overflow: hidden;
-}
-
-/* Every number wears this, so columns of money line up down the page. */
-.fig {
-  font-family: var(--font-fig);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
-}
-
-.slab {
-  font-family: var(--font-display);
-  letter-spacing: 0.01em;
-}
-
-.label {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--muted);
-  font-weight: 600;
-}
-
-/* Ruled, not carded: hairlines and bands, square corners, no shadows. */
-.sheet {
-  background: var(--panel);
-  border: 1px solid var(--rule);
-}
-
-.rule-b {
-  border-bottom: 1px solid var(--rule);
-}
-
-input,
-select,
-button {
-  font: inherit;
-  color: inherit;
-}
-
-input,
-select {
-  background: var(--raised);
-  border: 1px solid var(--rule);
-  padding: 6px 8px;
-  outline: none;
-}
-
-input:focus,
-select:focus {
-  border-color: var(--brass);
-  box-shadow: inset 0 0 0 1px var(--brass);
-}
-
-::placeholder {
-  color: var(--dim);
-}
-
-/* Scrollbars are part of the layout at this density; make them legible. */
-::-webkit-scrollbar {
-  width: 9px;
-  height: 9px;
-}
-::-webkit-scrollbar-track {
-  background: var(--ground);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--rule);
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--dim);
-}
-
 /*
- * A sold player is barred out, not faded out. The bar is unmissable at a glance
- * from a second monitor; the name stays white and fully readable, because
- * "who has already gone" is a question this board gets asked constantly.
+ * Everything below is in the `utilities` layer on purpose. Tailwind 4 puts its
+ * own output in cascade layers, and unlayered CSS beats layered CSS whatever
+ * the specificity - so left bare, `input { padding }` here would override a
+ * `px-2` class on an input. In the same layer as the utilities, and after them,
+ * these rules cascade exactly as they did under Tailwind 3: specificity first,
+ * then this file last.
  */
-.taken {
-  background: var(--taken);
-  color: var(--taken-ink);
-}
+@layer utilities {
+  * {
+    box-sizing: border-box;
+  }
 
-.taken:hover {
-  background: #111;
-}
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
 
-.mine {
-  background: var(--mine);
-  color: var(--mine-ink);
-}
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    /* The board owns the viewport; only individual columns scroll. */
+    overflow: hidden;
+  }
 
-.mine:hover {
-  background: #b6ef52;
-}
+  /* Every number wears this, so columns of money line up down the page. */
+  .fig {
+    font-family: var(--font-fig);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
 
-kbd {
-  font-family: var(--font-fig);
-  font-size: 10px;
-  border: 1px solid var(--rule);
-  background: var(--raised);
-  padding: 1px 4px;
-  color: var(--muted);
+  .slab {
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
+  }
+
+  .label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  /* Ruled, not carded: hairlines and bands, square corners, no shadows. */
+  .sheet {
+    background: var(--panel);
+    border: 1px solid var(--rule);
+  }
+
+  .rule-b {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  input,
+  select,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  input,
+  select {
+    background: var(--raised);
+    border: 1px solid var(--rule);
+    padding: 6px 8px;
+    outline: none;
+  }
+
+  input:focus,
+  select:focus {
+    border-color: var(--brass);
+    box-shadow: inset 0 0 0 1px var(--brass);
+  }
+
+  /*
+   * Tailwind 3's reset set placeholders to its gray-400 with a selector that
+   * outranked the `var(--dim)` written here, so gray-400 is what this board has
+   * always shown. Tailwind 4's reset no longer outranks this rule; the colour
+   * that was actually on screen is kept, stated outright.
+   */
+  ::placeholder {
+    color: #9ca3af;
+    opacity: 1;
+  }
+
+  /* Scrollbars are part of the layout at this density; make them legible. */
+  ::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--ground);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--rule);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--dim);
+  }
+
+  /*
+   * A sold player is barred out, not faded out. The bar is unmissable at a glance
+   * from a second monitor; the name stays white and fully readable, because
+   * "who has already gone" is a question this board gets asked constantly.
+   */
+  .taken {
+    background: var(--taken);
+    color: var(--taken-ink);
+  }
+
+  .taken:hover {
+    background: #111;
+  }
+
+  .mine {
+    background: var(--mine);
+    color: var(--mine-ink);
+  }
+
+  .mine:hover {
+    background: #b6ef52;
+  }
+
+  kbd {
+    font-family: var(--font-fig);
+    font-size: 10px;
+    border: 1px solid var(--rule);
+    background: var(--raised);
+    padding: 1px 4px;
+    color: var(--muted);
+  }
 }

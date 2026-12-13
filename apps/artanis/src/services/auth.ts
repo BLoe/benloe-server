@@ -1,13 +1,11 @@
 import crypto from 'crypto';
 
-import { PrismaClient } from '@prisma/client';
 import jwt from 'jsonwebtoken';
 
 import { JWTPayload, UserRole } from '../types';
 
+import { prisma } from './db';
 import { sendMagicLink } from './email';
-
-const prisma = new PrismaClient();
 
 export class AuthService {
   private jwtSecret: string;

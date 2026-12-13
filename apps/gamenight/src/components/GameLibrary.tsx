@@ -103,7 +103,7 @@ export default function GameLibrary() {
         </div>
         <button
           onClick={handleAddGame}
-          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
         >
           <PlusIcon className="-ml-1 mr-2 h-5 w-5" />
           Add Game
@@ -111,7 +111,7 @@ export default function GameLibrary() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow p-6 mb-8">
+      <div className="bg-white rounded-lg shadow-sm p-6 mb-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Search */}
           <div>
@@ -126,7 +126,7 @@ export default function GameLibrary() {
                 placeholder="Search by name..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                className="pl-10 w-full rounded-md border-gray-300 shadow-xs focus:border-indigo-500 focus:ring-indigo-500"
               />
             </div>
           </div>
@@ -140,7 +140,7 @@ export default function GameLibrary() {
               id="complexity"
               value={complexityFilter || ''}
               onChange={(e) => setComplexityFilter(e.target.value ? Number(e.target.value) : null)}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+              className="w-full rounded-md border-gray-300 shadow-xs focus:border-indigo-500 focus:ring-indigo-500"
             >
               <option value="">All Complexities</option>
               <option value="1">Light (1-1.5)</option>
@@ -159,7 +159,7 @@ export default function GameLibrary() {
               id="players"
               value={playerCountFilter || ''}
               onChange={(e) => setPlayerCountFilter(e.target.value ? Number(e.target.value) : null)}
-              className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+              className="w-full rounded-md border-gray-300 shadow-xs focus:border-indigo-500 focus:ring-indigo-500"
             >
               <option value="">Any Player Count</option>
               <option value="2">2 Players</option>
@@ -172,7 +172,7 @@ export default function GameLibrary() {
       </div>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-6">
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-sm mb-6">
           {error}
         </div>
       )}
@@ -188,7 +188,7 @@ export default function GameLibrary() {
         {games.map((game) => (
           <div
             key={game.id}
-            className="bg-white rounded-lg shadow hover:shadow-lg transition-shadow"
+            className="bg-white rounded-lg shadow-sm hover:shadow-lg transition-shadow"
           >
             <img
               src={game.imageUrl}
@@ -237,7 +237,7 @@ export default function GameLibrary() {
 
               <button
                 onClick={() => handleScheduleWithGame(game.id)}
-                className="w-full inline-flex items-center justify-center px-3 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                className="w-full inline-flex items-center justify-center px-3 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
               >
                 Schedule Game Night
               </button>

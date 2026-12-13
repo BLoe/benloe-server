@@ -185,7 +185,7 @@ export function CustomRankings({ selectedLeague }: CustomRankingsProps) {
                 placeholder="Search players..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9 pr-3 py-1.5 bg-court-base border border-white/10 rounded-lg text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-hawk-teal"
+                className="pl-9 pr-3 py-1.5 bg-court-base border border-white/10 rounded-lg text-sm text-gray-100 placeholder-gray-500 focus:outline-hidden focus:border-hawk-teal"
                 data-testid="league-rankings-search"
               />
             </div>
@@ -224,7 +224,7 @@ export function CustomRankings({ selectedLeague }: CustomRankingsProps) {
                 <tr
                   key={player.playerId}
                   className={`border-b border-white/5 hover:bg-white/5 ${
-                    Math.abs(player.rankDifference) >= 5 ? 'bg-white/[0.02]' : ''
+                    Math.abs(player.rankDifference) >= 5 ? 'bg-white/2' : ''
                   }`}
                   data-testid={`league-rankings-row-${player.playerId}`}
                 >
@@ -238,7 +238,7 @@ export function CustomRankings({ selectedLeague }: CustomRankingsProps) {
                     <span className="text-gray-400">{player.team}</span>
                   </td>
                   <td className="py-3 px-2">
-                    <span className="px-2 py-0.5 bg-gray-700/50 rounded text-xs text-gray-300">
+                    <span className="px-2 py-0.5 bg-gray-700/50 rounded-sm text-xs text-gray-300">
                       {player.position}
                     </span>
                   </td>

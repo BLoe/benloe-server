@@ -201,11 +201,11 @@ export function ComparisonTable({ comparison }: ComparisonTableProps) {
       {/* Legend */}
       <div className="flex flex-wrap gap-4 text-xs text-gray-500 justify-center pt-4 border-t border-gray-800">
         <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded bg-green-500/20 border border-green-500/30" />
+          <div className="w-4 h-4 rounded-sm bg-green-500/20 border border-green-500/30" />
           <span>Category Leader</span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded bg-yellow-500/20 border border-yellow-500/30" />
+          <div className="w-4 h-4 rounded-sm bg-yellow-500/20 border border-yellow-500/30" />
           <span>Tied</span>
         </div>
         <div className="flex items-center gap-2">

@@ -205,7 +205,7 @@ export function ChatPanel({ leagueKey }: ChatPanelProps) {
               }`}
             >
               {message.role === 'assistant' && (
-                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-hawk-orange/20 flex items-center justify-center">
+                <div className="shrink-0 w-8 h-8 rounded-full bg-hawk-orange/20 flex items-center justify-center">
                   <Bot className="w-4 h-4 text-hawk-orange" />
                 </div>
               )}
@@ -228,7 +228,7 @@ export function ChatPanel({ leagueKey }: ChatPanelProps) {
                 )}
               </div>
               {message.role === 'user' && (
-                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-hawk-teal/20 flex items-center justify-center">
+                <div className="shrink-0 w-8 h-8 rounded-full bg-hawk-teal/20 flex items-center justify-center">
                   <User className="w-4 h-4 text-hawk-teal" />
                 </div>
               )}
@@ -255,7 +255,7 @@ export function ChatPanel({ leagueKey }: ChatPanelProps) {
             onChange={e => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Ask about your fantasy team..."
-            className="flex-1 bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-gray-100 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-hawk-orange focus:border-transparent resize-none"
+            className="flex-1 bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-gray-100 placeholder-gray-500 focus:outline-hidden focus:ring-2 focus:ring-hawk-orange focus:border-transparent resize-none"
             rows={2}
             disabled={isLoading}
             data-testid="chat-input"

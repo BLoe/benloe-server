@@ -1,11 +1,10 @@
-import { Router, Request, Response } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { Router } from 'express';
+import { prisma } from '../db';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Get all metric definitions
-router.get('/', async (req: Request, res: Response) => {
+router.get('/', async (req, res) => {
   try {
     const userId = req.user!.id;
 
@@ -35,7 +34,7 @@ router.get('/', async (req: Request, res: Response) => {
 });
 
 // Create metric definition
-router.post('/', async (req: Request, res: Response) => {
+router.post('/', async (req, res) => {
   try {
     const userId = req.user!.id;
     const { name, unit } = req.body;
@@ -65,7 +64,7 @@ router.post('/', async (req: Request, res: Response) => {
 });
 
 // Update metric definition
-router.put('/:id', async (req: Request, res: Response) => {
+router.put('/:id', async (req, res) => {
   try {
     const { id } = req.params;
     const { name, unit, sortOrder } = req.body;
@@ -87,7 +86,7 @@ router.put('/:id', async (req: Request, res: Response) => {
 });
 
 // Delete metric definition (cascades to values)
-router.delete('/:id', async (req: Request, res: Response) => {
+router.delete('/:id', async (req, res) => {
   try {
     const { id } = req.params;
 
@@ -103,7 +102,7 @@ router.delete('/:id', async (req: Request, res: Response) => {
 });
 
 // Get values for a metric
-router.get('/:id/values', async (req: Request, res: Response) => {
+router.get('/:id/values', async (req, res) => {
   try {
     const { id } = req.params;
     const { limit, startDate, endDate } = req.query;
@@ -134,7 +133,7 @@ router.get('/:id/values', async (req: Request, res: Response) => {
 });
 
 // Log a metric value
-router.post('/:id/values', async (req: Request, res: Response) => {
+router.post('/:id/values', async (req, res) => {
   try {
     const { id } = req.params;
     const { value, recordedDate, notes } = req.body;
@@ -163,7 +162,7 @@ router.post('/:id/values', async (req: Request, res: Response) => {
 });
 
 // Log metric by name (creates definition if needed)
-router.post('/by-name', async (req: Request, res: Response) => {
+router.post('/by-name', async (req, res) => {
   try {
     const userId = req.user!.id;
     const { name, value, unit, recordedDate, notes } = req.body;
@@ -208,7 +207,7 @@ router.post('/by-name', async (req: Request, res: Response) => {
 });
 
 // Delete a metric value
-router.delete('/values/:id', async (req: Request, res: Response) => {
+router.delete('/values/:id', async (req, res) => {
   try {
     const { id } = req.params;
 

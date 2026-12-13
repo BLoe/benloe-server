@@ -1,12 +1,14 @@
 // Game Night Application Schema
 generator client {
-  provider = "prisma-client-js"
-  output   = "../node_modules/.prisma/gamenight-client"
+  provider     = "prisma-client"
+  output       = "../src/generated/gamenight"
+  moduleFormat = "cjs"
 }
 
+// Prisma 7: the connection URL is no longer declared here. The CLI reads it
+// from prisma.gamenight.config.ts (env GAMENIGHT_DATABASE_URL); the client is handed a driver adapter at runtime.
 datasource db {
   provider = "sqlite"
-  url      = env("GAMENIGHT_DATABASE_URL")
 }
 
 // Game library with BGG integration

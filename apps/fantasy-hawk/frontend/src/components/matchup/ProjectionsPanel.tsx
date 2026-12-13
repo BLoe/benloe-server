@@ -128,7 +128,7 @@ export function ProjectionsPanel({ leagueKey }: ProjectionsPanelProps) {
   return (
     <div className="space-y-6" data-testid="projections-panel">
       {/* Week Progress */}
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-sm text-gray-400">
           <Calendar className="w-4 h-4" />
           <span>Week {data.week}</span>
@@ -143,7 +143,7 @@ export function ProjectionsPanel({ leagueKey }: ProjectionsPanelProps) {
       {/* Progress Bar */}
       <div className="h-2 bg-gray-700 rounded-full overflow-hidden">
         <div
-          className="h-full bg-gradient-to-r from-hawk-orange to-hawk-teal transition-all duration-500"
+          className="h-full bg-linear-to-r/srgb from-hawk-orange to-hawk-teal transition-all duration-500"
           style={{ width: `${weekProgress.percentComplete}%` }}
         />
       </div>
@@ -162,7 +162,7 @@ export function ProjectionsPanel({ leagueKey }: ProjectionsPanelProps) {
 
       {/* Key Insight */}
       <div className="flex items-start gap-3 p-4 bg-hawk-orange/10 rounded-lg border border-hawk-orange/20">
-        <Target className="w-5 h-5 text-hawk-orange flex-shrink-0 mt-0.5" />
+        <Target className="w-5 h-5 text-hawk-orange shrink-0 mt-0.5" />
         <div>
           <div className="font-medium text-gray-200">Key Insight</div>
           <div className="text-sm text-gray-400 mt-1">{keyInsight}</div>

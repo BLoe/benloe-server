@@ -1,11 +1,10 @@
-import { Router, Request, Response } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { Router } from 'express';
+import { prisma } from '../db';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Get completions with optional date range
-router.get('/', async (req: Request, res: Response) => {
+router.get('/', async (req, res) => {
   try {
     const userId = req.user!.id;
     const { startDate, endDate, limit } = req.query;
@@ -36,7 +35,7 @@ router.get('/', async (req: Request, res: Response) => {
 });
 
 // Get streak information
-router.get('/streaks', async (req: Request, res: Response) => {
+router.get('/streaks', async (req, res) => {
   try {
     const userId = req.user!.id;
 
@@ -117,7 +116,7 @@ router.get('/streaks', async (req: Request, res: Response) => {
 });
 
 // Get calendar data for a month
-router.get('/calendar/:year/:month', async (req: Request, res: Response) => {
+router.get('/calendar/:year/:month', async (req, res) => {
   try {
     const userId = req.user!.id;
     const year = parseInt(req.params.year);
@@ -155,7 +154,7 @@ router.get('/calendar/:year/:month', async (req: Request, res: Response) => {
 });
 
 // Mark workout complete
-router.post('/', async (req: Request, res: Response) => {
+router.post('/', async (req, res) => {
   try {
     const userId = req.user!.id;
     const { workoutName, completedDate, notes, duration, rating, workoutTemplateId } = req.body;
@@ -192,7 +191,7 @@ router.post('/', async (req: Request, res: Response) => {
 });
 
 // Delete completion
-router.delete('/:id', async (req: Request, res: Response) => {
+router.delete('/:id', async (req, res) => {
   try {
     const { id } = req.params;
 

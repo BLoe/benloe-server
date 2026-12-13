@@ -70,7 +70,7 @@ export default function TeamPage({ bundle }: { bundle: LeagueBundle }) {
           aria-label="Choose a team"
           value={selected ?? ''}
           onChange={(e) => navigate(teamHref(league.leagueId, Number(e.target.value)))}
-          className="flex-1 min-w-0 appearance-none bg-transparent text-ink font-display font-semibold uppercase truncate pr-5 outline-none"
+          className="flex-1 min-w-0 appearance-none bg-transparent text-ink font-display font-semibold uppercase truncate pr-5 outline-hidden"
           style={{ fontSize: 'var(--t-h2)', letterSpacing: '.02em' }}
         >
           {standings.map((s) => (

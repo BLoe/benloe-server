@@ -1,10 +1,9 @@
 import { Router, Request, Response } from 'express';
-import { PrismaClient } from '@prisma/client';
 import { z } from 'zod';
+import { prisma } from '../services/db';
 import { getEncryptionService, EncryptionService } from '../services/encryption';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Validation schemas
 const addKeySchema = z.object({
@@ -53,7 +52,7 @@ router.post('/', async (req: Request, res: Response): Promise<void> => {
     if (!parsed.success) {
       res.status(400).json({
         error: 'Invalid request',
-        details: parsed.error.errors,
+        details: parsed.error.issues,
       });
       return;
     }
