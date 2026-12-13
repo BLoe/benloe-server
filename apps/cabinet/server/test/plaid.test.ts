@@ -682,8 +682,9 @@ describe('routes', () => {
     registerPlaidWebhook(app, { db: cabinet.db, plaid });
     app.use(express.json());
     registerPlaidRoutes(app, { db: cabinet.db, plaid });
-    await new Promise<void>((resolve) => {
-      server = app.listen(0, '127.0.0.1', resolve);
+    await new Promise<void>((resolve, reject) => {
+      // Express 5 hands a listen error to this callback instead of throwing.
+      server = app.listen(0, '127.0.0.1', (err?: Error) => (err ? reject(err) : resolve()));
     });
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   }

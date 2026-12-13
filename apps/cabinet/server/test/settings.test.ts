@@ -367,8 +367,9 @@ describe('settings routes', () => {
     const app = express();
     app.use(express.json());
     registerSettingsRoutes(app, { db: cabinet.db });
-    await new Promise<void>((resolve) => {
-      server = app.listen(0, '127.0.0.1', resolve);
+    await new Promise<void>((resolve, reject) => {
+      // Express 5 hands a listen error to this callback instead of throwing.
+      server = app.listen(0, '127.0.0.1', (err?: Error) => (err ? reject(err) : resolve()));
     });
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   });
