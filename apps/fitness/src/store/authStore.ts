@@ -8,7 +8,7 @@ interface AuthState {
   isAuthenticated: boolean;
   error: string | null;
   checkAuth: () => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 const AUTH_URL = 'https://auth.benloe.com';
@@ -32,8 +32,15 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
 
-  logout: () => {
+  // artanis has no GET /logout page: the session ends with a credentialed
+  // POST to its API, then the browser goes to the sign-in page.
+  logout: async () => {
+    try {
+      await fetch(`${AUTH_URL}/api/auth/logout`, { method: 'POST', credentials: 'include' });
+    } catch {
+      // Still leave: the sign-in page shows whether a session survived.
+    }
     set({ user: null, isAuthenticated: false });
-    window.location.href = `${AUTH_URL}/logout?redirect=${encodeURIComponent(window.location.origin)}`;
+    window.location.href = `${AUTH_URL}/?redirect=${encodeURIComponent(window.location.origin)}`;
   },
 }));
