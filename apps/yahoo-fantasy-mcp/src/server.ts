@@ -53,7 +53,13 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
 });
 
 // Start server
-app.listen(config.port, '127.0.0.1', () => {
+app.listen(config.port, '127.0.0.1', (err?: Error) => {
+  // Express 5 passes a listen failure (EADDRINUSE and the like) to this
+  // callback instead of throwing it; exit so PM2 sees a dead process.
+  if (err) {
+    console.error(`Yahoo Fantasy MCP server could not listen on port ${config.port}:`, err);
+    process.exit(1);
+  }
   console.log(`Yahoo Fantasy MCP server running on port ${config.port}`);
   console.log(`Environment: ${config.nodeEnv}`);
   console.log(`Server URL: ${config.mcpServerUrl}`);
