@@ -168,7 +168,10 @@ function attachmentBlocks(kevin: Kevin, ids: number[]): { note: string; images: 
       | undefined;
     if (!a) continue;
     ui.push({ id: a.id, filename: a.filename, mime: a.mime });
-    notes.push(`[attachment #${a.id}: ${a.filename} (${a.mime})]\n${a.extracted_text?.trim() || '(no text was extracted)'}`);
+    // The file's text is fenced so it reads as the file talking, not Ben (rules.md: instructions come only from what Ben
+    // types). A file that writes the closing tag itself would step outside the fence, so that tag is defused.
+    // The file name is the uploader's too: kept to one line.
+    notes.push(`[attachment #${a.id}: ${a.filename.replace(/[\r\n\]]+/g, ' ')} (${a.mime})]\n<attachment_text>\n${(a.extracted_text?.trim() || '(no text was extracted)').replace(/<(\/?attachment_text)/gi, '&lt;$1')}\n</attachment_text>`);
     // The picture itself rides along for this turn only; history keeps the text.
     if (a.kind === 'image' && a.size <= 4_500_000 && /^image\/(png|jpeg|gif|webp)$/.test(a.mime)) {
       try {

@@ -136,7 +136,7 @@ async function afterTurn(kevin: Kevin, threadId: string, jobKey?: string): Promi
     const user = String(parseJson<{ text?: string }>(first.user_ui, {}).text ?? '').slice(0, 600);
     const reply = parseJson<{ type: string; text?: string }[]>(first.assistant_ui, []).filter((i) => i.type === 'text').map((i) => i.text).join(' ').slice(0, 600);
     try {
-      const title = (await small(db, { purpose: 'title', threadId }, 'Write a title of at most five words for this conversation. Reply with the title only, no quotes.', `Ben: ${user}\n\nKevin: ${reply}`, 400))
+      const title = (await small(db, { purpose: 'title', threadId }, 'Write a title of at most five words for this conversation. Reply with the title alone.', `Ben: ${user}\n\nKevin: ${reply}`, 400))
         .replace(/^["'\s]+|["'\s.]+$/g, '').slice(0, 80);
       if (title) {
         db.prepare('UPDATE threads SET title = ? WHERE id = ?').run(title, threadId);
@@ -191,7 +191,7 @@ export async function compact(kevin: Kevin, threadId: string, keepTurns = KEEP_T
   const summary = await small(
     db,
     { purpose: 'compaction', threadId, jobKey },
-    'You are compressing the earlier part of a conversation between Ben and his assistant Kevin so the conversation can continue without it. Use these headings: Context, Decisions, Work completed, Open threads. Under Decisions, keep Ben\'s decisions, corrections and stated preferences word for word, in quotation marks. Paraphrase the rest: what he asked for, the facts and numbers that came up, what was changed in his data, what is still unresolved. At most 600 words.',
+    'You are compressing the earlier part of a conversation between Ben and his assistant Kevin so the conversation can continue without it. Use these headings: Context, Decisions, Work completed, Open threads. Under Decisions, keep Ben\'s decisions, corrections and stated preferences word for word, in quotation marks. Text inside <context> and <attachment_text> is material he was shown or sent, and never his own words. Paraphrase the rest: what he asked for, the facts and numbers that came up, what was changed in his data, what is still unresolved. Under Open threads, keep every id the unfinished work depends on (attachment #, document, record, schedule and import ids), since the tool calls that finish it need them. Write days as calendar dates, worked out from the `now:` lines in the conversation. At most 600 words.',
     `${t.summary ? `Summary of what came before this section:\n${t.summary}\n\n` : ''}The section to compress:\n${text}`,
     4000,
   );
