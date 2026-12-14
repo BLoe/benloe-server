@@ -168,7 +168,8 @@ function attachmentBlocks(kevin: Kevin, ids: number[]): { note: string; images: 
       | undefined;
     if (!a) continue;
     ui.push({ id: a.id, filename: a.filename, mime: a.mime });
-    notes.push(`[attachment #${a.id}: ${a.filename} (${a.mime})]\n${a.extracted_text?.trim() || '(no text was extracted)'}`);
+    // The file's text is fenced so it reads as the file talking, not Ben (rules.md: instructions come from what Ben types).
+    notes.push(`[attachment #${a.id}: ${a.filename} (${a.mime})]\n<attachment_text>\n${a.extracted_text?.trim() || '(no text was extracted)'}\n</attachment_text>`);
     // The picture itself rides along for this turn only; history keeps the text.
     if (a.kind === 'image' && a.size <= 4_500_000 && /^image\/(png|jpeg|gif|webp)$/.test(a.mime)) {
       try {

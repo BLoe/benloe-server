@@ -82,7 +82,7 @@ const memory: SystemJob = {
     // Each conversation on its own: one that fails is put aside and the rest still get their summaries.
     for (const t of threads) {
       if (spend(db).blocked) break;
-      const turns = db.prepare("SELECT id, user_ui, assistant_ui FROM turns WHERE thread_id = ? AND id > ? AND status != 'running' ORDER BY id").all(t.id, t.memory_upto) as { id: number; user_ui: string; assistant_ui: string }[];
+      const turns = db.prepare("SELECT id, started_at, user_ui, assistant_ui FROM turns WHERE thread_id = ? AND id > ? AND status != 'running' ORDER BY id").all(t.id, t.memory_upto) as { id: number; started_at: string; user_ui: string; assistant_ui: string }[];
       const upto = turns.at(-1)!.id;
       try {
         const text = turns
@@ -92,14 +92,15 @@ const memory: SystemJob = {
             const items = Array.isArray(parsed) ? parsed : [];
             const said = items.filter((i) => i.type === 'text').map((i) => i.text).join(' ');
             const did = items.filter((i) => i.type === 'tool').map((i) => i.name).join(', ');
-            return `Ben: ${user}\nKevin${did ? ` (used ${did})` : ''}: ${said}`;
+            // Each exchange carries its day: the summary is read weeks later, when "tomorrow" means nothing.
+            return `[${localDay(new Date(u.started_at))}]\nBen: ${user}\nKevin${did ? ` (used ${did})` : ''}: ${said}`;
           })
           .join('\n\n')
           .slice(0, 60_000);
         const summary = await small(
           db,
           { purpose: 'memory', threadId: t.id, jobKey: 'system:memory' },
-          'Summarise this conversation between Ben and his assistant Kevin for Kevin\'s long-term memory. Keep what would matter weeks from now: what Ben wanted, what was decided or changed, facts and numbers, preferences he showed, anything left open. Two to six sentences. If nothing in it is worth remembering, reply with exactly: NOTHING',
+          'Summarise this conversation between Ben and his assistant Kevin for Kevin\'s long-term memory. Keep what would matter weeks from now: what Ben wanted, what was decided or changed, facts and numbers, preferences he showed, anything left open. Each exchange is headed by its date; write every day you mention as a calendar date worked out from those. Two to six sentences. If nothing in it is worth remembering, reply with exactly: NOTHING',
           `Conversation "${t.title}":\n\n${text}`,
           1500,
         );

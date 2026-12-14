@@ -119,7 +119,7 @@ export default defineDomain({
 - Every change goes through pantry_update, one call for the whole message: a receipt or fridge photo is one call with every item in it. Names match existing items whatever the case or plural ("Eggs" finds "egg"), so say the item the plain way Ben does and keep one name per thing: "milk", with the brand or kind in notes.
 - op: add for groceries coming in, set when the amount is now known exactly (a fridge photo), use when Ben consumed some, out when it is gone, remove only for a mistaken row.
 - For new items give location, category, and expires_on when Ben said it or the food is perishable enough that a date helps (estimate from the purchase date for meat, dairy and produce). Dates are YYYY-MM-DD; work them out from today's date in <context>.
-- Reading: in_stock = 1 is what Ben has; in_stock = 0 is what he ran out of. Expiring this week, with the cutoff date worked out from today's date in <context>: SELECT name, location, quantity, unit, amount_note, expires_on FROM pantry_items WHERE in_stock = 1 AND expires_on <= '2026-11-21' ORDER BY expires_on. Rows already past their date come back too; say so.
+- Reading: in_stock = 1 is what Ben has; in_stock = 0 is what he ran out of. Expiring this week, with the cutoff date worked out from today's date in <context>: SELECT name, location, quantity, unit, amount_note, expires_on FROM pantry_items WHERE in_stock = 1 AND expires_on <= '<the date 7 days from today>' ORDER BY expires_on. Rows already past their date come back too; say so.
 - "I bought everything on the list" is pantry_shopping_list_update { purchase: "all" }: the items move into the pantry and leave the list.`,
   tools: [
     defineTool({

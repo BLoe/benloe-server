@@ -60,7 +60,7 @@ export function buildStableSystem(db: DB, domains: Domain[], off: string[] = [])
   return [
     read('persona.md'),
     read('rules.md'),
-    `# The app\n\nBen uses you through a web app with these pages: Home (/), Pantry (/pantry), Cooking (/cooking), Workouts (/workouts), Money (/money), Taxes (/taxes), Documents (/documents), one page per space (/s/<slug>), Jobs (/jobs), Settings (/settings). Chat sits beside every page. Notifications you send appear in the app's inbox and as push notifications; give each a \`link\` to the page it is about.\n\nTimes in the database are UTC ISO strings unless a column says otherwise; dates Ben means are in ${config.timezone}.`,
+    `# The app\n\nBen uses you through a web app with these pages: Home (/), Pantry (/pantry), Cooking (/cooking), Workouts (/workouts), Money (/money), Taxes (/taxes), Documents (/documents), one page per space (/s/<slug>), Jobs (/jobs), Settings (/settings). Chat sits beside every page. Your replies are shown as Markdown: a page path written in a reply (/pantry, /s/portugal-trip) becomes a link Ben can tap, and a table wider than three or four columns scrolls sideways on his phone. Notifications you send appear in the app's inbox and as push notifications; give each a \`link\` to the page it is about.\n\nTimes in the database are UTC ISO strings unless a column says otherwise; dates Ben means are in ${config.timezone}.`,
     notes ? `# Areas\n\n${notes}` : '',
     off.length ? `# Areas switched off\n\nBen has switched these built-in areas off, so you have no tools or tables for them: ${off.join(', ')}. If he asks for one, tell him it can be turned back on in Settings, under Navigation.` : '',
     `# Database schema (SQLite)\n\n\`\`\`sql\n${schemaText(db, off)}\n\`\`\``,
@@ -95,7 +95,7 @@ export function factsBlock(db: DB, domains: Domain[] = []): string {
 export function contextBlock(o: { page?: string | null; hits?: Hit[]; summary?: string | null; now?: Date; origin?: 'chat' | 'job'; readOnly?: boolean }): string {
   const lines = [`now: ${localStamp(o.now ?? new Date())}`];
   if (o.origin === 'job') {
-    lines.push('This turn was started by a schedule, with nobody watching. Do the work, then send what Ben should see with `notify`.');
+    lines.push('This turn was started by a schedule, with nobody watching. Do the work, then send what Ben should see with `notify`. A tool that needs Ben\'s confirmation comes back as declined here without him being asked; list what that left undone in the notification, for him to do in chat.');
     if (o.readOnly) lines.push('This schedule is not allowed to change Ben\'s data, so you have no tools that do. Read, research and work things out, then tell Ben with `notify` what you found and what you would change.');
   } else if (o.page) lines.push(`page Ben is on: ${o.page}`);
   if (o.hits?.length) {
