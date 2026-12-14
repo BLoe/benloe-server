@@ -100,7 +100,7 @@ const memory: SystemJob = {
         const summary = await small(
           db,
           { purpose: 'memory', threadId: t.id, jobKey: 'system:memory' },
-          'Summarise this conversation between Ben and his assistant Kevin for Kevin\'s long-term memory. Keep what would matter weeks from now: what Ben wanted, what was decided or changed, facts and numbers, preferences he showed, anything left open. Each exchange is headed by its date; write every day you mention as a calendar date worked out from those. Two to six sentences. If nothing in it is worth remembering, reply with exactly: NOTHING',
+          'Summarise this conversation between Ben and his assistant Kevin for Kevin\'s long-term memory. Keep what would matter weeks from now: what Ben wanted, what was decided or changed, facts and numbers, preferences he showed, anything left open. Each exchange is headed by its date; write every day you mention as a calendar date worked out from those. One short paragraph. If nothing in it is worth remembering, reply with exactly: NOTHING',
           `Conversation "${t.title}":\n\n${text}`,
           1500,
         );
