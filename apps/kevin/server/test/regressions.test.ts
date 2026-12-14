@@ -96,8 +96,9 @@ describe('the prompt', () => {
       config.workspaceDir = real;
     }
     expect(buildStableSystem(kevin.db, [])).toContain('You are Kevin');
-    // The rules name the web tool that exists, and none that do not.
-    expect(buildStableSystem(kevin.db, [])).toContain('`web_research`');
+    // The rules name no tool at all (a scheduled turn is not given every tool), so none that does not exist.
+    expect(buildStableSystem(kevin.db, [])).toContain('pass them on to Ben');
+    expect(buildStableSystem(kevin.db, [])).not.toMatch(/`(web_research|remember|profile_update|schedule_create|shell)`/);
     expect(buildStableSystem(kevin.db, [])).not.toMatch(/`web_search`|`web_fetch`/);
   });
 });
