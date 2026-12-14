@@ -95,12 +95,13 @@ export function factsBlock(db: DB, domains: Domain[] = []): string {
 export function contextBlock(o: { page?: string | null; hits?: Hit[]; summary?: string | null; now?: Date; origin?: 'chat' | 'job'; readOnly?: boolean }): string {
   const lines = [`now: ${localStamp(o.now ?? new Date())}`];
   if (o.origin === 'job') {
-    lines.push('This turn was started by a schedule, with nobody watching. Do the work, then send what Ben should see with `notify`. A tool that needs Ben\'s confirmation comes back as declined here without him being asked; list what that left undone in the notification, for him to do in chat.');
+    lines.push('This turn was started by a schedule, with nobody watching. The message below is the schedule\'s stored prompt, which stands as Ben\'s instruction. Do the work, then send what Ben should see with `notify`. A tool that needs Ben\'s confirmation comes back as declined here without him being asked; list what that left undone in the notification, for him to do in chat.');
     if (o.readOnly) lines.push('This schedule is not allowed to change Ben\'s data, so you have no tools that do. Read, research and work things out, then tell Ben with `notify` what you found and what you would change.');
   } else if (o.page) lines.push(`page Ben is on: ${o.page}`);
   if (o.hits?.length) {
     lines.push('possibly relevant from memory:');
-    for (const h of o.hits) lines.push(`- (${h.kind}${h.at ? ' ' + h.at.slice(0, 10) : ''}) ${h.title ? h.title + ': ' : ''}${h.snippet.replace(/\s+/g, ' ').slice(0, 300)}`);
+    // A hit is text from a document or a record: one line each, and unable to close the block it sits in.
+    for (const h of o.hits) lines.push(`- (${h.kind}${h.at ? ' ' + h.at.slice(0, 10) : ''}) ${`${h.title ? h.title + ': ' : ''}${h.snippet}`.replace(/\s+/g, ' ').replace(/<(\/?context)/gi, '&lt;$1').slice(0, 400)}`);
   }
   let out = `<context>\n${lines.join('\n')}\n</context>`;
   if (o.summary) out = `<earlier_in_this_conversation>\n${o.summary}\n</earlier_in_this_conversation>\n${out}`;
